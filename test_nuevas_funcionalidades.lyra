@@ -1,0 +1,129 @@
+// Test de Nuevas Funcionalidades de Lyra
+// 1. Comentarios con //
+// 2. Arreglos unidimensionales
+// 3. Listas
+// 4. Estructuras personalizadas
+// 5. Interpolación de strings
+
+// Definir una estructura Persona
+estructura Persona {
+    texto nombre;
+    entero edad;
+    texto ciudad
+}
+
+// Función para probar arreglos
+funcion probarArreglos(){
+    imprimir("=== PRUEBA DE ARREGLOS ===");
+    
+    // Declarar arreglo de tamaño 5
+    entero arreglo[5] numeros = [10, 20, 30, 40, 50];
+    
+    imprimir("Arreglo completo:", numeros);
+    imprimir("Primer elemento:", numeros[0]);
+    imprimir("Tercer elemento:", numeros[2]);
+    
+    // Modificar un elemento
+    numeros[1] = 99;
+    imprimir("Segundo elemento modificado:", numeros[1]);
+}
+
+// Función para probar listas
+funcion probarListas(){
+    imprimir("=== PRUEBA DE LISTAS ===");
+    
+    // Declarar lista con valores iniciales
+    texto lista colores = ["rojo", "azul", "verde"];
+    
+    imprimir("Lista de colores:", colores);
+    imprimir("Primer color:", colores[0]);
+    imprimir("Ultimo color:", colores[2]);
+}
+
+// Función para probar estructuras
+funcion probarEstructuras(){
+    imprimir("=== PRUEBA DE ESTRUCTURAS ===");
+    
+    // Crear una persona
+    Persona p1 = {nombre: "Juan", edad: 25, ciudad: "Madrid"};
+    
+    imprimir("Nombre:", p1.nombre);
+    imprimir("Edad:", p1.edad);
+    imprimir("Ciudad:", p1.ciudad);
+    
+    // Modificar campos
+    p1.edad = 26;
+    p1.ciudad = "Barcelona";
+    
+    imprimir("Nueva edad:", p1.edad);
+    imprimir("Nueva ciudad:", p1.ciudad);
+}
+
+// Función para probar interpolación de strings
+funcion probarInterpolacion(){
+    imprimir("=== PRUEBA DE INTERPOLACION ===");
+    
+    texto nombre = "Ana";
+    entero edad = 30;
+    flotante precio = 19.99;
+    
+    // Interpolación de variables en strings
+    imprimir("Hola, me llamo $[nombre] y tengo $[edad] anos");
+    imprimir("El precio del producto es: $[precio] euros");
+    
+    // Con operaciones
+    entero a = 5;
+    entero b = 3;
+    entero suma = a + b;
+    imprimir("La suma de $[a] + $[b] es: $[suma]");
+}
+
+// Función para probar todo junto
+funcion pruebaCompleta(){
+    imprimir("=== PRUEBA COMPLETA ===");
+    
+    // Arreglo de edades
+    entero arreglo[3] edades = [20, 25, 30];
+    
+    // Lista de nombres
+    texto lista nombres = ["Carlos", "Maria", "Pedro"];
+    
+    // Estructura
+    Persona estudiante = {nombre: "Luis", edad: 22, ciudad: "Valencia"};
+    
+    // Usar condicionales
+    si (edades[0] < 25){
+        imprimir("El primero es joven");
+    }
+    
+    // Usar bucles
+    para(entero i = 0; i < 3; i = i + 1){
+        imprimir("Nombre en posicion $[i]: $[nombres[i]]");
+    }
+    
+    // Mostrar estructura con interpolación
+    imprimir("Estudiante: $[estudiante.nombre], edad: $[estudiante.edad]");
+}
+
+// Función principal
+funcion principal(){
+    imprimir("*** INICIO DE PRUEBAS ***");
+    
+    // Llamar a todas las funciones de prueba
+    probarArreglos();
+    imprimir("");
+    
+    probarListas();
+    imprimir("");
+    
+    probarEstructuras();
+    imprimir("");
+    
+    probarInterpolacion();
+    imprimir("");
+    
+    pruebaCompleta();
+    
+    imprimir("");
+    imprimir("*** FIN DE PRUEBAS ***");
+}

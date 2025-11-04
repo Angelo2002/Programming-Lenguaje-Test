@@ -79,6 +79,12 @@ def execute_instruction(instruction, local_variables):
     elif inst_type == 'assignment':
         return execute_assignment(instruction, local_variables)
     
+    elif inst_type == 'array_assignment':
+        return execute_array_assignment(instruction, local_variables)
+    
+    elif inst_type == 'field_assignment':
+        return execute_field_assignment(instruction, local_variables)
+    
     elif inst_type == 'print':
         return execute_print(instruction, local_variables)
     
@@ -132,8 +138,19 @@ def execute_variable_declaration(instruction, local_variables):
             evaluated_value = ''
         elif var_type == 'texto':
             evaluated_value = ''
+        elif var_type == 'arreglo':
+            # Crear arreglo con tamaño especificado
+            array_size = instruction.get('array_size')
+            if array_size:
+                size = evaluate_expression(array_size, local_variables)
+                evaluated_value = [None] * size
+            else:
+                evaluated_value = []
+        elif var_type == 'lista':
+            evaluated_value = []
         else:
-            evaluated_value = None
+            # Puede ser una estructura personalizada
+            evaluated_value = {}
     
     local_variables[var_name] = evaluated_value
     return None
@@ -149,6 +166,54 @@ def execute_assignment(instruction, local_variables):
     else:
         global_variables[var_name] = value
     
+    return None
+
+def execute_array_assignment(instruction, local_variables):
+    """Ejecuta una asignación a un elemento de arreglo: arr[i] = valor"""
+    array_name = instruction['array']
+    index = evaluate_expression(instruction['index'], local_variables)
+    value = evaluate_expression(instruction['value'], local_variables)
+    
+    # Obtener el arreglo
+    if array_name in local_variables:
+        array = local_variables[array_name]
+    elif array_name in global_variables:
+        array = global_variables[array_name]
+    else:
+        raise Exception(f"Arreglo '{array_name}' no definido")
+    
+    # Validar que sea una lista
+    if not isinstance(array, list):
+        raise Exception(f"'{array_name}' no es un arreglo")
+    
+    # Validar índice
+    if not isinstance(index, int) or index < 0 or index >= len(array):
+        raise Exception(f"Índice {index} fuera de rango")
+    
+    # Asignar valor
+    array[index] = value
+    return None
+
+def execute_field_assignment(instruction, local_variables):
+    """Ejecuta una asignación a un campo de estructura: obj.campo = valor"""
+    object_name = instruction['object']
+    field_name = instruction['field']
+    value = evaluate_expression(instruction['value'], local_variables)
+    
+    # Obtener el objeto
+    if object_name in local_variables:
+        obj = local_variables[object_name]
+    elif object_name in global_variables:
+        obj = global_variables[object_name]
+    else:
+        raise Exception(f"Objeto '{object_name}' no definido")
+    
+    # Validar que sea un diccionario (estructura)
+    if not isinstance(obj, dict):
+        raise Exception(f"'{object_name}' no es una estructura")
+    
+    # Asignar valor al campo
+    obj[field_name] = value
     return None
 
 def execute_print(instruction, local_variables):
@@ -348,6 +413,78 @@ def evaluate_expression(expr, local_variables):
     if expr_type == 'string_literal':
         return expr['value']
     
+    elif expr_type == 'interpolated_string':
+        # Interpolar variables en el string
+        template = expr['template']
+        interpolations = expr['interpolations']
+        
+        result = template
+        for var_expr in interpolations:
+            try:
+                # Parsear la expresión (puede ser variable, acceso a índice, o campo)
+                parsed_expr = None
+                
+                # Detectar acceso a índice: arr[0]
+                if '[' in var_expr and ']' in var_expr:
+                    bracket_pos = var_expr.find('[')
+                    var_name = var_expr[:bracket_pos].strip()
+                    bracket_end = var_expr.rfind(']')
+                    index_str = var_expr[bracket_pos+1:bracket_end].strip()
+                    
+                    # Evaluar el índice
+                    try:
+                        index = int(index_str)
+                    except:
+                        # Puede ser una variable
+                        if index_str in local_variables:
+                            index = local_variables[index_str]
+                        elif index_str in global_variables:
+                            index = global_variables[index_str]
+                        else:
+                            index = 0
+                    
+                    # Obtener el arreglo
+                    if var_name in local_variables:
+                        array = local_variables[var_name]
+                    elif var_name in global_variables:
+                        array = global_variables[var_name]
+                    else:
+                        array = []
+                    
+                    value = array[index] if isinstance(array, list) and 0 <= index < len(array) else "?"
+                
+                # Detectar acceso a campo: obj.campo
+                elif '.' in var_expr:
+                    dot_pos = var_expr.find('.')
+                    var_name = var_expr[:dot_pos].strip()
+                    field_name = var_expr[dot_pos+1:].strip()
+                    
+                    # Obtener el objeto
+                    if var_name in local_variables:
+                        obj = local_variables[var_name]
+                    elif var_name in global_variables:
+                        obj = global_variables[var_name]
+                    else:
+                        obj = {}
+                    
+                    value = obj.get(field_name, "?") if isinstance(obj, dict) else "?"
+                
+                # Variable simple
+                else:
+                    if var_expr in local_variables:
+                        value = local_variables[var_expr]
+                    elif var_expr in global_variables:
+                        value = global_variables[var_expr]
+                    else:
+                        value = f"[{var_expr}?]"
+                
+                # Reemplazar en el template
+                result = result.replace(f"$[{var_expr}]", str(value))
+            except:
+                result = result.replace(f"$[{var_expr}]", "?")
+        
+        return result
+    
     elif expr_type == 'char_literal':
         return expr['value']
     
@@ -362,6 +499,70 @@ def evaluate_expression(expr, local_variables):
     
     elif expr_type == 'null_literal':
         return None
+    
+    elif expr_type == 'array_literal':
+        # Evaluar cada elemento del arreglo
+        elements = []
+        for elem_expr in expr['elements']:
+            elements.append(evaluate_expression(elem_expr, local_variables))
+        return elements
+    
+    elif expr_type == 'struct_literal':
+        # Evaluar cada campo de la estructura
+        fields = {}
+        for field_name, field_expr in expr['fields'].items():
+            fields[field_name] = evaluate_expression(field_expr, local_variables)
+        return fields
+    
+    elif expr_type == 'array_access':
+        # Acceso a elemento de arreglo: arr[i]
+        array_name = expr['array']
+        index = evaluate_expression(expr['index'], local_variables)
+        
+        # Obtener el arreglo
+        if array_name in local_variables:
+            array = local_variables[array_name]
+        elif array_name in global_variables:
+            array = global_variables[array_name]
+        else:
+            raise Exception(f"Arreglo '{array_name}' no definido")
+        
+        # Validar que sea una lista
+        if not isinstance(array, list):
+            raise Exception(f"'{array_name}' no es un arreglo")
+        
+        # Validar índice
+        if not isinstance(index, int) or index < 0 or index >= len(array):
+            raise Exception(f"Índice {index} fuera de rango")
+        
+        return array[index]
+    
+    elif expr_type == 'field_access':
+        # Acceso a campo de estructura: obj.campo
+        object_name = expr.get('object', '')
+        field_name = expr.get('field', '')
+        
+        # Validar que los nombres no estén vacíos
+        if not object_name or not field_name:
+            raise Exception(f"Acceso a campo inválido")
+        
+        # Obtener el objeto
+        if object_name in local_variables:
+            obj = local_variables[object_name]
+        elif object_name in global_variables:
+            obj = global_variables[object_name]
+        else:
+            raise Exception(f"Objeto '{object_name}' no definido")
+        
+        # Validar que sea un diccionario
+        if not isinstance(obj, dict):
+            raise Exception(f"'{object_name}' no es una estructura")
+        
+        # Validar que el campo exista
+        if field_name not in obj:
+            raise Exception(f"Campo '{field_name}' no existe en '{object_name}'")
+        
+        return obj[field_name]
     
     elif expr_type == 'variable':
         var_name = expr['name']

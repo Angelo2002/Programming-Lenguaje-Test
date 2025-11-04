@@ -1,0 +1,14 @@
+// Test minimo de arreglos y listas
+funcion principal(){
+    imprimir("=== TEST MINIMO ===");
+    
+    // Arreglo
+    entero arreglo[3] nums = [1, 2, 3];
+    imprimir("Arreglo:", nums[0], nums[1], nums[2]);
+    
+    // Lista
+    texto lista palabras = ["hola", "mundo"];
+    imprimir("Lista:", palabras[0], palabras[1]);
+    
+    imprimir("=== FIN ===");
+}

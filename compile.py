@@ -7,10 +7,98 @@ compiled_functions = []
 
 def fillTypeTable():
     return [
-        ["funcion","si","sino","sinosi","cuando","para","mientras","imprimir","leer","retornar"],
+        ["funcion","si","sino","sinosi","cuando","para","mientras","imprimir","leer","retornar","estructura"],
         [],
-        ["entero","flotante","booleano","caracter","texto"]
+        ["entero","flotante","booleano","caracter","texto","arreglo","lista"],
+        []  # [3] Estructuras personalizadas definidas por el usuario
     ]
+
+def remove_comments(code):
+    """Elimina comentarios // del código"""
+    lines = code.split('\n')
+    cleaned_lines = []
+    
+    for line in lines:
+        # Buscar // pero respetando strings
+        in_string = False
+        string_char = None
+        comment_pos = -1
+        
+        for i, char in enumerate(line):
+            if char in ['"', "'"] and (i == 0 or line[i-1] != '\\'):
+                if not in_string:
+                    in_string = True
+                    string_char = char
+                elif char == string_char:
+                    in_string = False
+                    string_char = None
+            elif not in_string and i < len(line) - 1 and line[i:i+2] == '//':
+                comment_pos = i
+                break
+        
+        if comment_pos != -1:
+            cleaned_lines.append(line[:comment_pos])
+        else:
+            cleaned_lines.append(line)
+    
+    return '\n'.join(cleaned_lines)
+
+def parse_structures(content, type_table, output, tk):
+    """Parsea las declaraciones de estructuras y las agrega a la tabla de tipos"""
+    import re
+    
+    # Buscar todas las declaraciones de estructuras: estructura NombreStruct { ... }
+    pattern = r'estructura\s+(\w+)\s*\{([^}]*)\}'
+    matches = re.finditer(pattern, content)
+    
+    for match in matches:
+        struct_name = match.group(1)
+        struct_body = match.group(2).strip()
+        
+        # Validar que el nombre no sea palabra reservada
+        if struct_name in type_table[0]:
+            output.insert(tk.END, f"Error: '{struct_name}' es una palabra reservada.\n")
+            return None
+        
+        # Validar que no esté ya definida
+        for existing in type_table[3]:
+            if existing['name'] == struct_name:
+                output.insert(tk.END, f"Error: La estructura '{struct_name}' ya está definida.\n")
+                return None
+        
+        # Parsear los campos de la estructura
+        fields = []
+        lines = struct_body.split(';')
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            
+            parts = line.split()
+            if len(parts) != 2:
+                output.insert(tk.END, f"Error: Campo mal definido en estructura '{struct_name}': {line}\n")
+                return None
+            
+            field_type = parts[0]
+            field_name = parts[1]
+            
+            # Validar que el tipo sea válido
+            if field_type not in type_table[2] and field_type not in [s['name'] for s in type_table[3]]:
+                output.insert(tk.END, f"Error: Tipo '{field_type}' no reconocido en estructura '{struct_name}'.\n")
+                return None
+            
+            fields.append({'type': field_type, 'name': field_name})
+        
+        # Agregar la estructura a la tabla de tipos
+        type_table[3].append({
+            'name': struct_name,
+            'fields': fields
+        })
+        
+        # También agregar el nombre a los tipos básicos para que pueda ser usado
+        type_table[2].append(struct_name)
+    
+    return type_table[3]
 
 def smart_divide_function_content(function_content, internal_braces):
     """
@@ -83,6 +171,9 @@ def compileCode(output, code_area, tk):
 
     code = code_area.get("1.0", tk.END)
     
+    # PASO 0: Eliminar comentarios
+    code = remove_comments(code)
+    
     # Habilitar edición temporalmente para limpiar y escribir
     output.config(state=tk.NORMAL)
     output.delete("1.0", tk.END) # Limpiar el output
@@ -91,7 +182,17 @@ def compileCode(output, code_area, tk):
     
     #analysis = analyze_functions(code)
     #print(analysis)
-    content = code_area.get("1.0",tk.END)
+    
+    # PASO 1: Procesar declaraciones de estructuras PRIMERO y removerlas del código
+    structure_definitions = parse_structures(code, type_table, output, tk)
+    if structure_definitions is None:
+        return  # Hubo un error
+    
+    # PASO 2: Remover las definiciones de estructuras del código para que no interfieran
+    import re
+    content = code
+    pattern = r'estructura\s+\w+\s*\{[^}]*\}'
+    content = re.sub(pattern, '', content)
     
     open_braces = content.count('{')
     close_braces = content.count('}')
@@ -327,7 +428,12 @@ def parse_instruction(section, type_table, function_name):
         return parse_read_statement(section, section_divided, type_table)
     
     # DECLARACIÓN DE VARIABLE: tipo nombre = valor;
-    elif first_word in type_table[2]:
+    # También incluye arreglos (tipo arreglo[...]), listas (tipo lista nombre) y estructuras personalizadas
+    elif first_word in type_table[2] or first_word in [s['name'] for s in type_table[3]]:
+        return parse_variable_declaration(section, section_divided, type_table)
+    
+    # Detectar si la segunda palabra es "arreglo" o "lista" para sintaxis: tipo arreglo[tamaño] nombre o tipo lista nombre
+    elif len(section_divided) > 1 and (section_divided[1].startswith("arreglo") or section_divided[1] == "lista") and first_word in type_table[2]:
         return parse_variable_declaration(section, section_divided, type_table)
     
     # ASIGNACIÓN: variable = valor;
@@ -341,12 +447,111 @@ def parse_instruction(section, type_table, function_name):
     return None
 
 def parse_variable_declaration(section, section_divided, type_table):
-    """Parsea: tipo nombre = valor;"""
+    """Parsea: tipo nombre = valor; o tipo arreglo[tamaño] nombre o lista nombre"""
     if not section_divided or len(section_divided) == 0:
         return None
     
     var_type = section_divided[0]
     
+    # Detectar arreglos: tipo arreglo[tamaño] nombre = [valores]
+    if len(section_divided) > 1 and section_divided[1].startswith("arreglo"):
+        # El tipo base es section_divided[0]
+        base_type = var_type
+        
+        # Extraer tamaño del arreglo
+        bracket_start = section.find('[')
+        bracket_end = section.find(']')
+        
+        if bracket_start == -1 or bracket_end == -1:
+            return None
+        
+        size_str = section[bracket_start+1:bracket_end].strip()
+        
+        # Extraer nombre y valor
+        after_bracket = section[bracket_end+1:].strip()
+        if '=' in after_bracket:
+            equal_pos = after_bracket.find('=')
+            var_name = after_bracket[:equal_pos].strip()
+            value_part = after_bracket[equal_pos+1:].strip().rstrip(';')
+            value_expression = parse_expression(value_part)
+        else:
+            var_name = after_bracket.rstrip(';').strip()
+            value_expression = None
+        
+        return {
+            "type": "variable_declaration",
+            "var_type": "arreglo",
+            "base_type": base_type,
+            "var_name": var_name,
+            "array_size": parse_expression(size_str),
+            "value": value_expression
+        }
+    
+    # Detectar listas: tipo lista nombre = [valores]
+    elif len(section_divided) > 1 and section_divided[1] == "lista":
+        base_type = var_type
+        
+        if "=" not in section:
+            if len(section_divided) < 3:
+                return None
+            return {
+                "type": "variable_declaration",
+                "var_type": "lista",
+                "base_type": base_type,
+                "var_name": section_divided[2].replace(';',''),
+                "value": None
+            }
+        
+        equal_pos = section.find('=')
+        left_part = section[:equal_pos].strip()
+        right_part = section[equal_pos+1:].strip().rstrip(';')
+        
+        parts = left_part.split()
+        if len(parts) < 3:
+            return None
+        
+        var_name = parts[2]
+        value_expression = parse_expression(right_part)
+        
+        return {
+            "type": "variable_declaration",
+            "var_type": "lista",
+            "base_type": base_type,
+            "var_name": var_name,
+            "value": value_expression
+        }
+    
+    # Detectar estructuras: NombreStruct nombre = {...}
+    elif var_type in [s['name'] for s in type_table[3]]:
+        if "=" not in section:
+            if len(section_divided) < 2:
+                return None
+            return {
+                "type": "variable_declaration",
+                "var_type": var_type,
+                "var_name": section_divided[1].replace(';',''),
+                "value": None
+            }
+        
+        equal_pos = section.find('=')
+        left_part = section[:equal_pos].strip()
+        right_part = section[equal_pos+1:].strip().rstrip(';')
+        
+        parts = left_part.split()
+        if len(parts) < 2:
+            return None
+        
+        var_name = parts[1]
+        value_expression = parse_expression(right_part)
+        
+        return {
+            "type": "variable_declaration",
+            "var_type": var_type,
+            "var_name": var_name,
+            "value": value_expression
+        }
+    
+    # Variables normales
     if "=" not in section:
         if len(section_divided) < 2:
             return None
@@ -376,14 +581,42 @@ def parse_variable_declaration(section, section_divided, type_table):
     }
 
 def parse_assignment(section, section_divided):
-    """Parsea: variable = valor;"""
+    """Parsea: variable = valor; o arr[indice] = valor; o obj.campo = valor;"""
     equal_pos = section.find('=')
-    var_name = section[:equal_pos].strip()
+    left_part = section[:equal_pos].strip()
     value_part = section[equal_pos+1:].strip().rstrip(';')
     
+    # Detectar asignación a índice: arr[i] = valor
+    if '[' in left_part and ']' in left_part:
+        bracket_pos = left_part.find('[')
+        var_name = left_part[:bracket_pos].strip()
+        bracket_end = left_part.rfind(']')
+        index_expr = left_part[bracket_pos+1:bracket_end].strip()
+        
+        return {
+            "type": "array_assignment",
+            "array": var_name,
+            "index": parse_expression(index_expr),
+            "value": parse_expression(value_part)
+        }
+    
+    # Detectar asignación a campo: obj.campo = valor
+    elif '.' in left_part:
+        dot_pos = left_part.find('.')
+        var_name = left_part[:dot_pos].strip()
+        field_name = left_part[dot_pos+1:].strip()
+        
+        return {
+            "type": "field_assignment",
+            "object": var_name,
+            "field": field_name,
+            "value": parse_expression(value_part)
+        }
+    
+    # Asignación normal
     return {
         "type": "assignment",
-        "var_name": var_name,
+        "var_name": left_part,
         "value": parse_expression(value_part)
     }
 
@@ -653,9 +886,93 @@ def parse_expression(expr):
     if not expr:
         return {"expr_type": "empty", "value": None}
     
-    # Literal de texto (entre comillas)
+    # Arreglo literal: [1, 2, 3]
+    if expr.startswith('[') and expr.endswith(']'):
+        elements_str = expr[1:-1].strip()
+        if not elements_str:
+            return {"expr_type": "array_literal", "elements": []}
+        
+        elements = []
+        parts = split_by_comma(elements_str)
+        for part in parts:
+            elements.append(parse_expression(part.strip()))
+        
+        return {"expr_type": "array_literal", "elements": elements}
+    
+    # Estructura literal: {campo1: valor1, campo2: valor2}
+    if expr.startswith('{') and expr.endswith('}'):
+        fields_str = expr[1:-1].strip()
+        if not fields_str:
+            return {"expr_type": "struct_literal", "fields": {}}
+        
+        fields = {}
+        parts = split_by_comma(fields_str)
+        for part in parts:
+            if ':' in part:
+                colon_pos = part.find(':')
+                field_name = part[:colon_pos].strip()
+                field_value = part[colon_pos+1:].strip()
+                fields[field_name] = parse_expression(field_value)
+        
+        return {"expr_type": "struct_literal", "fields": fields}
+    
+    # Número flotante - DETECTAR PRIMERO antes de acceso a campos
+    if '.' in expr:
+        # Verificar si es un número flotante
+        temp = expr.replace('.', '').replace('-', '').replace(' ', '')
+        if temp.isdigit():
+            try:
+                return {"expr_type": "float_literal", "value": float(expr)}
+            except:
+                pass
+    
+    # Acceso a índice: variable[indice]
+    if '[' in expr and ']' in expr and not expr.startswith('['):
+        bracket_pos = expr.find('[')
+        var_name = expr[:bracket_pos].strip()
+        bracket_end = expr.rfind(']')
+        index_expr = expr[bracket_pos+1:bracket_end].strip()
+        
+        return {
+            "expr_type": "array_access",
+            "array": var_name,
+            "index": parse_expression(index_expr)
+        }
+    
+    # Acceso a campo: variable.campo (solo si NO es un número)
+    if '.' in expr:
+        # Verificar que NO sea un número flotante
+        temp = expr.replace('.', '').replace('-', '').replace(' ', '')
+        if not temp.isdigit():
+            dot_pos = expr.find('.')
+            var_name = expr[:dot_pos].strip()
+            field_name = expr[dot_pos+1:].strip()
+            
+            # Validar que ambos lados del punto tengan contenido y sean identificadores válidos
+            if var_name and field_name and var_name.replace('_', '').isalnum() and field_name.replace('_', '').isalnum():
+                return {
+                    "expr_type": "field_access",
+                    "object": var_name,
+                    "field": field_name
+                }
+    
+    # Literal de texto (entre comillas) - con interpolación
     if (expr.startswith('"') and expr.endswith('"')):
-        return {"expr_type": "string_literal", "value": expr[1:-1]}
+        string_content = expr[1:-1]
+        
+        # Buscar interpolaciones $[variable]
+        import re
+        interpolations = re.findall(r'\$\[([^\]]+)\]', string_content)
+        
+        if interpolations:
+            # Tiene interpolaciones
+            return {
+                "expr_type": "interpolated_string",
+                "template": string_content,
+                "interpolations": interpolations
+            }
+        else:
+            return {"expr_type": "string_literal", "value": string_content}
     
     # Literal de carácter (entre comillas simples)
     if (expr.startswith("'") and expr.endswith("'")):
@@ -665,12 +982,8 @@ def parse_expression(expr):
     if expr in ['verdadero', 'falso']:
         return {"expr_type": "bool_literal", "value": expr == 'verdadero'}
     
-    # Número flotante
-    if '.' in expr and expr.replace('.', '').replace('-', '').isdigit():
-        return {"expr_type": "float_literal", "value": float(expr)}
-    
-    # Número entero
-    if expr.replace('-', '').isdigit():
+    # Número entero (ya no necesitamos detectar flotantes aquí porque se detectan arriba)
+    if expr.replace('-', '').replace(' ', '').isdigit():
         return {"expr_type": "int_literal", "value": int(expr)}
     
     # Nulo
