@@ -956,23 +956,10 @@ def parse_expression(expr):
                     "field": field_name
                 }
     
-    # Literal de texto (entre comillas) - con interpolación
+    # Literal de texto (entre comillas) - sin interpolación
     if (expr.startswith('"') and expr.endswith('"')):
         string_content = expr[1:-1]
-        
-        # Buscar interpolaciones $[variable]
-        import re
-        interpolations = re.findall(r'\$\[([^\]]+)\]', string_content)
-        
-        if interpolations:
-            # Tiene interpolaciones
-            return {
-                "expr_type": "interpolated_string",
-                "template": string_content,
-                "interpolations": interpolations
-            }
-        else:
-            return {"expr_type": "string_literal", "value": string_content}
+        return {"expr_type": "string_literal", "value": string_content}
     
     # Literal de carácter (entre comillas simples)
     if (expr.startswith("'") and expr.endswith("'")):

@@ -10,19 +10,91 @@ def insert_code(code):
 
 def show_options():
     options = tk.Toplevel(window)
-    options.title("Opciones")
-    options.geometry("400x300")
+    options.title("Opciones - Ejemplos de Codigo")
+    options.geometry("500x450")
     
-    tk.Label(options, text="Insertar codigo:", font=("Arial", 12, "bold")).pack(pady=10)
+    # Frame con scrollbar para los botones
+    canvas = tk.Canvas(options)
+    scrollbar = tk.Scrollbar(options, orient="vertical", command=canvas.yview)
+    scrollable_frame = tk.Frame(canvas)
+    
+    scrollable_frame.bind(
+        "<Configure>",
+        lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+    )
+    
+    canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+    canvas.configure(yscrollcommand=scrollbar.set)
+    
+    tk.Label(scrollable_frame, text="Insertar codigo:", font=("Arial", 12, "bold")).pack(pady=10)
     
     codes = {
-        "Basic function": "def my_function():\n    pass\n",
+        "Funcion simple": '''funcion saludar():texto{
+    retornar "Hola Mundo";
+}''',
+        "Funcion con parametros": '''funcion sumar(entero a, entero b):entero{
+    entero resultado = a + b;
+    retornar resultado;
+}''',
+        "Declaracion de variables": '''entero numero = 10;
+texto mensaje = "Hola";
+flotante precio = 99.99;
+booleano activo = verdadero;''',
+        "Arreglo": '''entero arreglo[5] numeros = [1, 2, 3, 4, 5];
+imprimir("Primer elemento:", numeros[0]);
+numeros[0] = 100;''',
+        "Lista": '''texto lista palabras = ["hola", "mundo", "lyra"];
+imprimir("Primera palabra:", palabras[0]);''',
+        "Estructura": '''estructura Persona {
+    texto nombre;
+    entero edad
+}
+
+funcion principal(){
+    Persona p = {nombre: "Juan", edad: 30};
+    imprimir("Nombre:", p.nombre);
+    imprimir("Edad:", p.edad);
+}''',
+        "Condicional if": '''si (numero > 10){
+    imprimir("Mayor que 10");
+}
+sino {
+    imprimir("Menor o igual a 10");
+}''',
+        "Bucle while": '''entero contador = 0;
+mientras(contador < 5){
+    imprimir("Contador:", contador);
+    contador = contador + 1;
+}''',
+        "Bucle for": '''para(entero i = 0; i < 10; i = i + 1){
+    imprimir("Iteracion:", i);
+}''',
+        "Switch/cuando": '''cuando (dia){
+    caso 1:
+        imprimir("Lunes");
+        terminar;
+    caso 2:
+        imprimir("Martes");
+        terminar;
+    defecto:
+        imprimir("Otro dia");
+        terminar;
+}''',
+        "Leer entrada": '''imprimir("Ingrese su nombre:");
+texto nombre = leer;
+imprimir("Hola,", nombre);''',
+        "Funcion principal": '''funcion principal(){
+    imprimir("Hola Mundo desde Lyra");
+}''',
     }
     
     for name, code in codes.items():
-        tk.Button(options, text=name, 
+        tk.Button(scrollable_frame, text=name, 
                  command=lambda c=code: [insert_code(c), options.destroy()],
-                 width=20).pack(pady=2)
+                 width=30, anchor="w").pack(pady=2, padx=10, fill="x")
+    
+    canvas.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
 
 # Main window
 window = tk.Tk()

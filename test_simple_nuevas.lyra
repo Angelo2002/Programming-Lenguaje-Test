@@ -32,26 +32,18 @@ funcion principal(){
     p.x = 20;
     imprimir("Punto X modificado:", p.x);
     
-    // 4. INTERPOLACION DE STRINGS
-    imprimir("--- Interpolacion ---");
-    texto nombre = "Carlos";
-    entero edad = 25;
-    imprimir("Mi nombre es $[nombre] y tengo $[edad] anos");
-    imprimir("El valor de X es $[p.x] y Y es $[p.y]");
-    imprimir("El segundo numero es $[nums[1]]");
-    
-    // 5. CONDICIONALES CON NUEVAS FUNCIONES
+    // 4. CONDICIONALES CON NUEVAS FUNCIONES
     imprimir("--- Condicionales ---");
     si (nums[0] > 50){
         imprimir("El primer numero es mayor a 50");
         entero doble = nums[0] + nums[0];
-        imprimir("El doble es: $[doble]");
+        imprimir("El doble es:", doble);
     }
     
-    // 6. BUCLES CON ARREGLOS
+    // 5. BUCLES CON ARREGLOS
     imprimir("--- Bucles ---");
     para(entero i = 0; i < 3; i = i + 1){
-        imprimir("Elemento en posicion $[i] es: $[nums[i]]");
+        imprimir("Elemento en posicion", i, "es:", nums[i]);
     }
     
     imprimir("=== FIN DEL TEST ===");
