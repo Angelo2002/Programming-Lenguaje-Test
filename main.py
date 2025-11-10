@@ -133,62 +133,243 @@ tk.Button(button_frame, text="COMPILAR", command=lambda: compileCode(output,code
 tk.Button(button_frame, text="EJECUTAR", command=lambda: executeCode(output,code_area,tk), width=10).pack(side=tk.LEFT, padx=2)
 
 # Initial code
-initial_code = '''funcion sumarNumeros(entero x, entero y):entero{
-    entero resultado = x + y;
-    retornar resultado;
+initial_code = '''// Demostracion completa de Lyra - Lenguaje en Espanol
+// Incluye: Arreglos, Listas, Estructuras, Comentarios
+
+// Estructura para almacenar informacion de productos
+estructura Producto {
+    texto nombre;
+    flotante precio;
+    entero stock
 }
 
-funcion restarNumeros(entero x, entero y):entero{
-    retornar x - y;
+// Estructura para estudiantes
+estructura Estudiante {
+    texto nombre;
+    flotante promedio;
+    texto estado
 }
 
-funcion multiplicarNumeros(entero x, entero y):entero{
-    retornar x * y;
-}
-
-funcion dividirNumeros(flotante x, flotante y):flotante{
-    si (y == 0){
-        imprimir("Error: Division por cero!");
-        retornar 0.0;
-    }
-    retornar x / y;
-}
-
-funcion esParOImpar(entero numero):texto{
-    entero residuo = numero % 2;
-    si (residuo == 0){
-        retornar "Par";
-    }
-    sino {
-        retornar "Impar";
-    }
-}
-
-funcion calcularPromedio(entero nota1, entero nota2, entero nota3):flotante{
-    entero suma = nota1 + nota2 + nota3;
-    flotante promedio = suma / 3.0;
+// Funcion para calcular promedio de arreglo fijo
+funcion promedioArreglo(entero arreglo[3] notas):flotante{
+    entero suma = notas[0] + notas[1] + notas[2];
+    flotante promedio = suma / 3;
     retornar promedio;
 }
 
-funcion calificarEstudiante(flotante promedio):texto{
-    si (promedio >= 90.0){
-        retornar "Excelente";
+// Funcion para buscar en lista dinamica
+funcion buscarEnLista(texto lista nombres, texto buscar):entero{
+    para(entero i = 0; i < 5; i = i + 1){
+        si (nombres[i] == buscar){
+            retornar i;
+        }
     }
-    sinosi (promedio >= 80.0){
-        retornar "Muy Bueno";
-    }
-    sinosi (promedio >= 70.0){
-        retornar "Bueno";
-    }
-    sinosi (promedio >= 60.0){
-        retornar "Regular";
-    }
-    sino {
-        retornar "Insuficiente";
+    retornar -1;
+}
+
+// Funcion para mostrar menu principal
+funcion mostrarMenu(){
+    imprimir("=====================================");
+    imprimir("  DEMO COMPLETA DE LYRA");
+    imprimir("=====================================");
+    imprimir("1. Demostrar Arreglos (Tamano Fijo)");
+    imprimir("2. Demostrar Listas (Dinamicas)");
+    imprimir("3. Demostrar Estructuras");
+    imprimir("4. Operaciones Matematicas");
+    imprimir("5. Operaciones Logicas");
+    imprimir("6. Estructuras de Control");
+    imprimir("0. Salir");
+    imprimir("=====================================");
+}
+
+// Funcion para demostrar ARREGLOS (tamano fijo, acceso directo)
+funcion demoArreglos(){
+    imprimir("");
+    imprimir("=== DEMO DE ARREGLOS ===");
+    imprimir("Los arreglos tienen tamano fijo definido");
+    imprimir("");
+    
+    // Arreglo de notas con tamano fijo de 3
+    entero arreglo[3] notas = [85, 92, 78];
+    imprimir("Arreglo de notas [3]:", notas[0], notas[1], notas[2]);
+    
+    // Modificar elemento especifico
+    notas[1] = 95;
+    imprimir("Modificando nota 2:", notas[1]);
+    
+    // Calcular promedio usando arreglo
+    flotante prom = promedioArreglo(notas);
+    imprimir("Promedio calculado:", prom);
+    
+    // Arreglo de precios
+    flotante arreglo[4] precios = [19.99, 25.50, 10.00, 30.75];
+    imprimir("");
+    imprimir("Arreglo de precios [4]:");
+    para(entero i = 0; i < 4; i = i + 1){
+        imprimir("  Precio", i, ":", precios[i]);
     }
 }
 
-funcion obtenerDiaSemana(entero dia):texto{
+// Funcion para demostrar LISTAS (dinamicas, para colecciones)
+funcion demoListas(){
+    imprimir("");
+    imprimir("=== DEMO DE LISTAS ===");
+    imprimir("Las listas son dinamicas y flexibles");
+    imprimir("");
+    
+    // Lista de nombres de ciudades
+    texto lista ciudades = ["Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao"];
+    imprimir("Lista de ciudades:");
+    para(entero i = 0; i < 5; i = i + 1){
+        imprimir("  ", i, ".", ciudades[i]);
+    }
+    
+    // Modificar elemento en lista
+    imprimir("");
+    imprimir("Cambiando Barcelona por Zaragoza...");
+    ciudades[1] = "Zaragoza";
+    imprimir("Nueva lista:", ciudades[0], ciudades[1], ciudades[2]);
+    
+    // Buscar en lista
+    imprimir("");
+    texto buscar = "Valencia";
+    entero pos = buscarEnLista(ciudades, buscar);
+    si (pos >= 0){
+        imprimir(buscar, "encontrada en posicion:", pos);
+    }
+    sino {
+        imprimir(buscar, "no encontrada");
+    }
+    
+    // Lista de estados booleanos
+    booleano lista estados = [verdadero, falso, verdadero, verdadero, falso];
+    imprimir("");
+    imprimir("Lista de estados booleanos:");
+    entero contador = 0;
+    para(entero i = 0; i < 5; i = i + 1){
+        si (estados[i]){
+            contador = contador + 1;
+        }
+    }
+    imprimir("Estados activos:", contador, "de 5");
+}
+
+// Funcion para demostrar ESTRUCTURAS
+funcion demoEstructuras(){
+    imprimir("");
+    imprimir("=== DEMO DE ESTRUCTURAS ===");
+    imprimir("Estructuras personalizadas con campos");
+    imprimir("");
+    
+    // Crear productos
+    Producto p1 = {nombre: "Laptop", precio: 899.99, stock: 15};
+    Producto p2 = {nombre: "Mouse", precio: 25.50, stock: 50};
+    Producto p3 = {nombre: "Teclado", precio: 45.00, stock: 30};
+    
+    imprimir("Inventario de productos:");
+    imprimir("1.", p1.nombre, "- $", p1.precio, "- Stock:", p1.stock);
+    imprimir("2.", p2.nombre, "- $", p2.precio, "- Stock:", p2.stock);
+    imprimir("3.", p3.nombre, "- $", p3.precio, "- Stock:", p3.stock);
+    
+    // Calcular valor total
+    flotante total = p1.precio + p2.precio + p3.precio;
+    imprimir("");
+    imprimir("Valor total del inventario: $", total);
+    
+    // Modificar stock
+    imprimir("");
+    imprimir("Vendiendo 5 laptops...");
+    p1.stock = p1.stock - 5;
+    imprimir("Stock actualizado:", p1.nombre, "-", p1.stock, "unidades");
+    
+    // Crear estudiantes
+    imprimir("");
+    imprimir("Registro de estudiantes:");
+    Estudiante e1 = {nombre: "Ana", promedio: 92.5, estado: "Excelente"};
+    Estudiante e2 = {nombre: "Carlos", promedio: 78.0, estado: "Bueno"};
+    
+    imprimir("-", e1.nombre, ":", e1.promedio, "-", e1.estado);
+    imprimir("-", e2.nombre, ":", e2.promedio, "-", e2.estado);
+}
+
+// Funcion para operaciones matematicas
+funcion demoMatematicas(){
+    imprimir("");
+    imprimir("=== OPERACIONES MATEMATICAS ===");
+    
+    entero a = 15;
+    entero b = 4;
+    flotante x = 10.5;
+    flotante y = 3.2;
+    
+    imprimir("Enteros: a =", a, ", b =", b);
+    imprimir("Suma:", a + b);
+    imprimir("Resta:", a - b);
+    imprimir("Multiplicacion:", a * b);
+    imprimir("Division entera:", a / b);
+    imprimir("Modulo:", a % b);
+    
+    imprimir("");
+    imprimir("Flotantes: x =", x, ", y =", y);
+    imprimir("Suma:", x + y);
+    imprimir("Resta:", x - y);
+    imprimir("Multiplicacion:", x * y);
+    imprimir("Division:", x / y);
+}
+
+// Funcion para operaciones logicas
+funcion demoLogica(){
+    imprimir("");
+    imprimir("=== OPERACIONES LOGICAS ===");
+    
+    booleano verdad = verdadero;
+    booleano mentira = falso;
+    
+    imprimir("verdad = verdadero");
+    imprimir("mentira = falso");
+    imprimir("");
+    
+    imprimir("verdad yy mentira =", verdad yy mentira);
+    imprimir("verdad oo mentira =", verdad oo mentira);
+    imprimir("no verdad =", no verdad);
+    imprimir("no mentira =", no mentira);
+    
+    imprimir("");
+    imprimir("Comparaciones:");
+    entero num1 = 10;
+    entero num2 = 20;
+    imprimir("num1 =", num1, ", num2 =", num2);
+    imprimir("num1 == num2:", num1 == num2);
+    imprimir("num1 != num2:", num1 != num2);
+    imprimir("num1 < num2:", num1 < num2);
+    imprimir("num1 > num2:", num1 > num2);
+    imprimir("num1 <= num2:", num1 <= num2);
+    imprimir("num1 >= num2:", num1 >= num2);
+}
+
+// Funcion para estructuras de control
+funcion demoControl(){
+    imprimir("");
+    imprimir("=== ESTRUCTURAS DE CONTROL ===");
+    
+    // Condicional SI-SINOSI-SINO
+    imprimir("");
+    imprimir("1. Condicional (si-sinosi-sino):");
+    entero edad = 20;
+    si (edad < 18){
+        imprimir("Menor de edad");
+    }
+    sinosi (edad >= 18 yy edad < 65){
+        imprimir("Adulto - Edad:", edad);
+    }
+    sino {
+        imprimir("Adulto mayor");
+    }
+    
+    // Switch (cuando)
+    imprimir("");
+    imprimir("2. Switch (cuando):");
+    entero dia = 3;
     texto nombreDia = "";
     cuando (dia){
         caso 1:
@@ -200,291 +381,80 @@ funcion obtenerDiaSemana(entero dia):texto{
         caso 3:
             nombreDia = "Miercoles";
             terminar;
-        caso 4:
-            nombreDia = "Jueves";
-            terminar;
-        caso 5:
-            nombreDia = "Viernes";
-            terminar;
-        caso 6:
-            nombreDia = "Sabado";
-            terminar;
-        caso 7:
-            nombreDia = "Domingo";
-            terminar;
         defecto:
-            nombreDia = "Dia invalido";
+            nombreDia = "Otro dia";
             terminar;
     }
-    retornar nombreDia;
-}
-
-funcion mostrarTablaMultiplicar(entero numero){
-    imprimir("Tabla de multiplicar del", numero);
-    imprimir("================================");
-    para(entero i = 1; i <= 10; i = i + 1){
-        entero resultado = numero * i;
-        imprimir(numero, "x", i, "=", resultado);
-    }
-}
-
-funcion contarHasta(entero limite){
-    imprimir("Contando hasta", limite);
+    imprimir("Dia", dia, "es:", nombreDia);
+    
+    // Ciclo MIENTRAS
+    imprimir("");
+    imprimir("3. Ciclo mientras:");
     entero contador = 1;
-    mientras(contador <= limite){
-        imprimir("Numero:", contador);
+    mientras(contador <= 3){
+        imprimir("  Iteracion:", contador);
         contador = contador + 1;
     }
-}
-
-funcion factorial(entero n):entero{
-    si (n <= 1){
-        retornar 1;
-    }
-    entero resultado = 1;
-    entero i = 2;
-    mientras(i <= n){
-        resultado = resultado * i;
-        i = i + 1;
-    }
-    retornar resultado;
-}
-
-funcion esPrimo(entero numero):booleano{
-    si (numero <= 1){
-        retornar falso;
-    }
-    si (numero == 2){
-        retornar verdadero;
-    }
-    entero divisor = 2;
-    mientras(divisor < numero){
-        entero residuo = numero % divisor;
-        si (residuo == 0){
-            retornar falso;
-        }
-        divisor = divisor + 1;
-    }
-    retornar verdadero;
-}
-
-funcion mostrarMenu(){
-    imprimir("a ");
-    imprimir("===================================");
-    imprimir("  SISTEMA DE GESTION ESTUDIANTIL");
-    imprimir("===================================");
-    imprimir("1. Calculadora Basica");
-    imprimir("2. Analizar Numero");
-    imprimir("3. Calcular Promedio de Notas");
-    imprimir("4. Mostrar Dia de la Semana");
-    imprimir("5. Tabla de Multiplicar");
-    imprimir("6. Contar Numeros");
-    imprimir("7. Calcular Factorial");
-    imprimir("8. Verificar Numero Primo");
-    imprimir("9. Operaciones Logicas");
-    imprimir("0. Salir");
-    imprimir("===================================");
-}
-
-funcion menuCalculadora(){
+    
+    // Ciclo PARA
     imprimir("");
-    imprimir("=== CALCULADORA BASICA ===");
-    imprimir("Ingrese primer numero:");
-    entero num1 = leer;
-    imprimir("Ingrese segundo numero:");
-    entero num2 = leer;
-    
-    entero suma = sumarNumeros(num1, num2);
-    entero resta = restarNumeros(num1, num2);
-    entero multiplicacion = multiplicarNumeros(num1, num2);
-    flotante division = dividirNumeros(num1, num2);
-    
-    imprimir("");
-    imprimir("Resultados:");
-    imprimir("Suma:", suma);
-    imprimir("Resta:", resta);
-    imprimir("Multiplicacion:", multiplicacion);
-    imprimir("Division:", division);
-}
-
-funcion menuAnalizar(){
-    imprimir("");
-    imprimir("=== ANALIZAR NUMERO ===");
-    imprimir("Ingrese un numero:");
-    entero numero = leer;
-    
-    texto tipo = esParOImpar(numero);
-    imprimir("El numero", numero, "es:", tipo);
-    
-    booleano primo = esPrimo(numero);
-    si (primo){
-        imprimir("El numero", numero, "es primo");
-    }
-    sino {
-        imprimir("El numero", numero, "NO es primo");
+    imprimir("4. Ciclo para:");
+    para(entero i = 1; i <= 3; i = i + 1){
+        imprimir("  Ciclo", i);
     }
 }
 
-funcion menuPromedio(){
-    imprimir("");
-    imprimir("=== CALCULAR PROMEDIO ===");
-    imprimir("Ingrese nota 1 (0-100):");
-    entero nota1 = leer;
-    imprimir("Ingrese nota 2 (0-100):");
-    entero nota2 = leer;
-    imprimir("Ingrese nota 3 (0-100):");
-    entero nota3 = leer;
-    
-    flotante promedio = calcularPromedio(nota1, nota2, nota3);
-    texto calificacion = calificarEstudiante(promedio);
-    
-    imprimir("");
-    imprimir("Notas ingresadas:", nota1, nota2, nota3);
-    imprimir("Promedio:", promedio);
-    imprimir("Calificacion:", calificacion);
-}
-
-funcion menuDiaSemana(){
-    imprimir("");
-    imprimir("=== DIA DE LA SEMANA ===");
-    imprimir("Ingrese numero del dia (1-7):");
-    entero dia = leer;
-    
-    texto nombreDia = obtenerDiaSemana(dia);
-    imprimir("El dia", dia, "corresponde a:", nombreDia);
-}
-
-funcion menuTablaMultiplicar(){
-    imprimir("");
-    imprimir("=== TABLA DE MULTIPLICAR ===");
-    imprimir("Ingrese un numero:");
-    entero numero = leer;
-    
-    mostrarTablaMultiplicar(numero);
-}
-
-funcion menuContar(){
-    imprimir("");
-    imprimir("=== CONTAR NUMEROS ===");
-    imprimir("Contar hasta:");
-    entero limite = leer;
-    
-    contarHasta(limite);
-}
-
-funcion menuFactorial(){
-    imprimir("");
-    imprimir("=== CALCULAR FACTORIAL ===");
-    imprimir("Ingrese un numero:");
-    entero numero = leer;
-    
-    entero fact = factorial(numero);
-    imprimir("El factorial de", numero, "es:", fact);
-}
-
-funcion menuPrimo(){
-    imprimir("");
-    imprimir("=== VERIFICAR NUMERO PRIMO ===");
-    imprimir("Ingrese un numero:");
-    entero numero = leer;
-    
-    booleano primo = esPrimo(numero);
-    si (primo){
-        imprimir("El numero", numero, "ES primo");
-    }
-    sino {
-        imprimir("El numero", numero, "NO es primo");
-    }
-}
-
-funcion menuOperacionesLogicas(){
-    imprimir("");
-    imprimir("=== OPERACIONES LOGICAS ===");
-    booleano a = verdadero;
-    booleano b = falso;
-    
-    imprimir("a = verdadero");
-    imprimir("b = falso");
-    imprimir("");
-    imprimir("a yy b =", a yy b);
-    imprimir("a oo b =", a oo b);
-    imprimir("no a =", no a);
-    imprimir("no b =", no b);
-    
-    imprimir("");
-    imprimir("Comparaciones:");
-    entero x = 10;
-    entero y = 20;
-    imprimir("x = 10, y = 20");
-    imprimir("x == y:", x == y);
-    imprimir("x != y:", x != y);
-    imprimir("x < y:", x < y);
-    imprimir("x > y:", x > y);
-    imprimir("x <= y:", x <= y);
-    imprimir("x >= y:", x >= y);
-}
-
+// Funcion principal
 funcion principal(){
-    imprimir("Bienvenido al Sistema de Gestion Estudiantil");
-    imprimir("Desarrollado en Lenguaje Lyra");
+    imprimir("BIENVENIDO A LYRA");
+    imprimir("Lenguaje de Programacion en Espanol");
+    imprimir("");
     
     booleano continuar = verdadero;
-    entero intentos = 0;
     
-    mientras(continuar yy intentos < 20){
-        imprimir("Seleccione una opcion:");
+    mientras(continuar){
         mostrarMenu();
+        imprimir("");
+        imprimir("Seleccione una opcion:");
         entero opcion = leer;
         
         cuando (opcion){
             caso 1:
-                menuCalculadora();
+                demoArreglos();
                 terminar;
             caso 2:
-                menuAnalizar();
+                demoListas();
                 terminar;
             caso 3:
-                menuPromedio();
+                demoEstructuras();
                 terminar;
             caso 4:
-                menuDiaSemana();
+                demoMatematicas();
                 terminar;
             caso 5:
-                menuTablaMultiplicar();
+                demoLogica();
                 terminar;
             caso 6:
-                menuContar();
-                terminar;
-            caso 7:
-                menuFactorial();
-                terminar;
-            caso 8:
-                menuPrimo();
-                terminar;
-            caso 9:
-                menuOperacionesLogicas();
+                demoControl();
                 terminar;
             caso 0:
                 imprimir("");
-                imprimir("Gracias por usar el sistema!");
+                imprimir("Gracias por usar Lyra!");
                 imprimir("Hasta pronto!");
                 continuar = falso;
                 terminar;
             defecto:
-                imprimir("Opcion invalida. Intente nuevamente.");
+                imprimir("");
+                imprimir("Opcion invalida. Intente de nuevo.");
                 terminar;
         }
         
-        intentos = intentos + 1;
-    }
-    
-    si (intentos >= 20){
         imprimir("");
-        imprimir("Limite de operaciones alcanzado.");
+        imprimir("Presione Enter para continuar...");
     }
     
     imprimir("");
-    imprimir("Fin del programa.");
+    imprimir("=== FIN DEL PROGRAMA ===");
 }
 '''
 

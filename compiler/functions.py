@@ -40,6 +40,7 @@ def extract_functions(code):
 def parse_parameters(parameters_str):
     """
     Parsea los parámetros en formato: tipo nombre, tipo nombre
+    o tipo arreglo[tamaño] nombre, tipo lista nombre
     Retorna lista de diccionarios con 'type' y 'name'
     """
     parameters = []
@@ -52,7 +53,37 @@ def parse_parameters(parameters_str):
     
     for param_part in param_parts:
         if param_part:
-            # Dividir cada parámetro en palabras
+            # Verificar si es un arreglo: tipo arreglo[tamaño] nombre
+            if 'arreglo[' in param_part:
+                words = param_part.split()
+                if len(words) >= 3:
+                    # words[0] = tipo base (ej: entero)
+                    # words[1] = arreglo[tamaño]
+                    # words[2] = nombre
+                    param_type = words[0] + ' ' + words[1]  # "entero arreglo[3]"
+                    param_name = words[2]
+                    parameters.append({
+                        'type': param_type,
+                        'name': param_name
+                    })
+                continue
+            
+            # Verificar si es una lista: tipo lista nombre
+            if 'lista' in param_part:
+                words = param_part.split()
+                if len(words) >= 3 and words[1] == 'lista':
+                    # words[0] = tipo base (ej: texto)
+                    # words[1] = lista
+                    # words[2] = nombre
+                    param_type = words[0] + ' lista'  # "texto lista"
+                    param_name = words[2]
+                    parameters.append({
+                        'type': param_type,
+                        'name': param_name
+                    })
+                continue
+            
+            # Parámetros normales
             words = param_part.split()
             if len(words) >= 2:
                 param_type = words[0]

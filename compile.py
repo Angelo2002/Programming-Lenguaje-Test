@@ -298,14 +298,54 @@ def compileCode(output, code_area, tk):
             #Revizar que los parametros sean [Tipo, Nombre]
             for parameter in _divided_parameters:
                 divided_parameter = [p for p in parameter.split(' ') if p.strip()]
-                #Revizar que para parametro solo sean dos piezas
+                
+                # Verificar si es un arreglo: tipo arreglo[tamaño] nombre (3 palabras)
+                if len(divided_parameter) >= 3 and divided_parameter[1].startswith('arreglo['):
+                    # Validar tipo base del arreglo
+                    if divided_parameter[0] not in type_table[2]:
+                        output.insert(tk.END, f"Error: Funcion '{element[1]}'. Tipo base '{divided_parameter[0]}' del arreglo no valido. \n")
+                        return
+                    # Validar nombre del parámetro
+                    param_name = divided_parameter[2]
+                    for existing_parameter in element[2]:
+                        if(existing_parameter[1] == param_name):
+                            output.insert(tk.END, f"Error: Funcion '{element[1]}'. Nombre de parametro '{param_name}' repetido. \n")
+                            return
+                    # Agregar parámetro: [tipo completo, nombre]
+                    element[2].append([divided_parameter[0] + ' ' + divided_parameter[1], param_name])
+                    continue
+                
+                # Verificar si es una lista: tipo lista nombre (3 palabras)
+                if len(divided_parameter) >= 3 and divided_parameter[1] == 'lista':
+                    # Validar tipo base de la lista
+                    if divided_parameter[0] not in type_table[2]:
+                        output.insert(tk.END, f"Error: Funcion '{element[1]}'. Tipo base '{divided_parameter[0]}' de la lista no valido. \n")
+                        return
+                    # Validar nombre del parámetro
+                    param_name = divided_parameter[2]
+                    for existing_parameter in element[2]:
+                        if(existing_parameter[1] == param_name):
+                            output.insert(tk.END, f"Error: Funcion '{element[1]}'. Nombre de parametro '{param_name}' repetido. \n")
+                            return
+                    # Agregar parámetro: [tipo completo, nombre]
+                    element[2].append([divided_parameter[0] + ' lista', param_name])
+                    continue
+                
+                # Parámetros normales: tipo nombre (2 palabras)
                 if(not len(divided_parameter) == 2):
-                    output.insert(tk.END, f"Error: Funcion '{element[1]}'. Los parametros deben ser [<tipo> <identificador>]. \n")
+                    output.insert(tk.END, f"Error: Funcion '{element[1]}'. Los parametros deben ser [<tipo> <identificador>] o [<tipo> arreglo[tamaño] <identificador>] o [<tipo> lista <identificador>]. \n")
                     return
                 #Revizar que el tipo sea valido
                 if divided_parameter[0] not in type_table[2]:
-                    output.insert(tk.END, f"Error: Funcion '{element[1]}'. Tipo de los parametros mal definidos. \n")
-                    return
+                    # Verificar si es una estructura personalizada
+                    is_valid_struct = False
+                    for struct in type_table[3]:
+                        if struct['name'] == divided_parameter[0]:
+                            is_valid_struct = True
+                            break
+                    if not is_valid_struct:
+                        output.insert(tk.END, f"Error: Funcion '{element[1]}'. Tipo '{divided_parameter[0]}' de los parametros no valido. \n")
+                        return
                 #Revizar que el nombre del parametro este disponible
                 for existing_parameter in element[2]:
                     if(existing_parameter[1] == divided_parameter[1]):
@@ -847,10 +887,11 @@ def parse_function_call(section):
     }
 
 def find_operator_position(expr, operator):
-    """Encuentra la posición del operador fuera de comillas y paréntesis"""
+    """Encuentra la posición del operador fuera de comillas, paréntesis y corchetes"""
     in_quotes = False
     quote_char = None
     paren_count = 0
+    bracket_count = 0
     
     i = 0
     while i < len(expr):
@@ -864,13 +905,17 @@ def find_operator_position(expr, operator):
             in_quotes = False
             quote_char = None
         
-        # Solo buscar operadores fuera de comillas y paréntesis
+        # Solo buscar operadores fuera de comillas, paréntesis y corchetes
         if not in_quotes:
             if char == '(':
                 paren_count += 1
             elif char == ')':
                 paren_count -= 1
-            elif paren_count == 0:
+            elif char == '[':
+                bracket_count += 1
+            elif char == ']':
+                bracket_count -= 1
+            elif paren_count == 0 and bracket_count == 0:
                 # Verificar si encontramos el operador
                 if expr[i:i+len(operator)] == operator:
                     return i
@@ -916,7 +961,24 @@ def parse_expression(expr):
         
         return {"expr_type": "struct_literal", "fields": fields}
     
-    # Número flotante - DETECTAR PRIMERO antes de acceso a campos
+    # Literal de texto (entre comillas) - DETECTAR PRIMERO para evitar confundir [] dentro de strings
+    if (expr.startswith('"') and expr.endswith('"')):
+        string_content = expr[1:-1]
+        return {"expr_type": "string_literal", "value": string_content}
+    
+    # Literal de carácter (entre comillas simples) - DETECTAR TEMPRANO también
+    if (expr.startswith("'") and expr.endswith("'")):
+        return {"expr_type": "char_literal", "value": expr[1:-1]}
+    
+    # Booleano - detectar temprano para evitar confusiones
+    if expr in ['verdadero', 'falso']:
+        return {"expr_type": "bool_literal", "value": expr == 'verdadero'}
+    
+    # Número entero
+    if expr.replace('-', '').replace(' ', '').isdigit():
+        return {"expr_type": "int_literal", "value": int(expr)}
+    
+    # Número flotante - DETECTAR antes de acceso a campos
     if '.' in expr:
         # Verificar si es un número flotante
         temp = expr.replace('.', '').replace('-', '').replace(' ', '')
@@ -926,6 +988,57 @@ def parse_expression(expr):
             except:
                 pass
     
+    # Nulo
+    if expr == 'nulo':
+        return {"expr_type": "null_literal", "value": None}
+    
+    # Llamada a función (pero NO si es imprimir o leer, que son instrucciones)
+    if '(' in expr and ')' in expr:
+        func_name = expr[:expr.find('(')].strip()
+        # Solo tratar como llamada a función si NO es una palabra reservada de instrucción
+        if func_name not in ['imprimir', 'leer', 'si', 'sino', 'sinosi', 'cuando', 'mientras', 'para']:
+            return parse_function_call(expr)
+    
+    # OPERADORES - DETECTAR ANTES DE ACCESOS para manejar expresiones como notas[0]+notas[1]
+    # Operadores lógicos con palabras
+    for op in ['yy', 'oo']:
+        if ' ' + op + ' ' in expr:
+            parts = expr.split(' ' + op + ' ', 1)
+            return {
+                "expr_type": "operation",
+                "operator": op,
+                "left": parse_expression(parts[0].strip()),
+                "right": parse_expression(parts[1].strip())
+            }
+    
+    # Operadores de comparación y aritméticos (ordenados por longitud para evitar conflictos)
+    operators = ['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '<', '>', '+', '-', '*', '/', '%']
+    for op in operators:
+        if op in expr:
+            # Buscar el operador fuera de comillas, paréntesis y corchetes
+            op_pos = find_operator_position(expr, op)
+            if op_pos != -1:
+                left_part = expr[:op_pos].strip()
+                right_part = expr[op_pos + len(op):].strip()
+                
+                # Evitar casos donde el operador es parte de otro (ej: <= en lugar de <)
+                if left_part and right_part:
+                    return {
+                        "expr_type": "operation",
+                        "operator": op,
+                        "left": parse_expression(left_part),
+                        "right": parse_expression(right_part)
+                    }
+    
+    # Operador NOT
+    if expr.startswith('no '):
+        return {
+            "expr_type": "operation",
+            "operator": "no",
+            "operand": parse_expression(expr[3:].strip())
+        }
+    
+    # ACCESOS - Detectar después de operadores para que expresiones compuestas se dividan primero
     # Acceso a índice: variable[indice]
     if '[' in expr and ']' in expr and not expr.startswith('['):
         bracket_pos = expr.find('[')
@@ -955,72 +1068,6 @@ def parse_expression(expr):
                     "object": var_name,
                     "field": field_name
                 }
-    
-    # Literal de texto (entre comillas) - sin interpolación
-    if (expr.startswith('"') and expr.endswith('"')):
-        string_content = expr[1:-1]
-        return {"expr_type": "string_literal", "value": string_content}
-    
-    # Literal de carácter (entre comillas simples)
-    if (expr.startswith("'") and expr.endswith("'")):
-        return {"expr_type": "char_literal", "value": expr[1:-1]}
-    
-    # Booleano
-    if expr in ['verdadero', 'falso']:
-        return {"expr_type": "bool_literal", "value": expr == 'verdadero'}
-    
-    # Número entero (ya no necesitamos detectar flotantes aquí porque se detectan arriba)
-    if expr.replace('-', '').replace(' ', '').isdigit():
-        return {"expr_type": "int_literal", "value": int(expr)}
-    
-    # Nulo
-    if expr == 'nulo':
-        return {"expr_type": "null_literal", "value": None}
-    
-    # Llamada a función (pero NO si es imprimir o leer, que son instrucciones)
-    if '(' in expr and ')' in expr:
-        func_name = expr[:expr.find('(')].strip()
-        # Solo tratar como llamada a función si NO es una palabra reservada de instrucción
-        if func_name not in ['imprimir', 'leer', 'si', 'sino', 'sinosi', 'cuando', 'mientras', 'para']:
-            return parse_function_call(expr)
-    
-    # Operadores lógicos con palabras
-    for op in ['yy', 'oo']:
-        if ' ' + op + ' ' in expr:
-            parts = expr.split(' ' + op + ' ', 1)
-            return {
-                "expr_type": "operation",
-                "operator": op,
-                "left": parse_expression(parts[0].strip()),
-                "right": parse_expression(parts[1].strip())
-            }
-    
-    # Operadores de comparación y aritméticos (ordenados por longitud para evitar conflictos)
-    operators = ['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '<', '>', '+', '-', '*', '/', '%']
-    for op in operators:
-        if op in expr:
-            # Buscar el operador fuera de comillas y paréntesis
-            op_pos = find_operator_position(expr, op)
-            if op_pos != -1:
-                left_part = expr[:op_pos].strip()
-                right_part = expr[op_pos + len(op):].strip()
-                
-                # Evitar casos donde el operador es parte de otro (ej: <= en lugar de <)
-                if left_part and right_part:
-                    return {
-                        "expr_type": "operation",
-                        "operator": op,
-                        "left": parse_expression(left_part),
-                        "right": parse_expression(right_part)
-                    }
-    
-    # Operador NOT
-    if expr.startswith('no '):
-        return {
-            "expr_type": "operation",
-            "operator": "no",
-            "operand": parse_expression(expr[3:].strip())
-        }
     
     # Variable
     return {"expr_type": "variable", "name": expr}
@@ -1168,9 +1215,29 @@ def validMethodType(type, type_table):
     print("type",type)
     if not type.strip():
         return True
+    
+    # Verificar si es un tipo compuesto (arreglo o lista)
+    if 'arreglo[' in type or ' lista' in type:
+        # Extraer el tipo base
+        words = type.split()
+        if len(words) >= 2:
+            base_type = words[0]
+            # Validar que el tipo base sea válido
+            for element in type_table[2]:
+                if element == base_type:
+                    return True
+        return False
+    
+    # Verificar si es una estructura personalizada
+    for struct in type_table[3]:
+        if struct['name'] == type:
+            return True
+    
+    # Verificar tipos simples
     for element in type_table[2]:
         if element == type:
             return True
+    
     return False
 
 def findBraces(_internal_not_function_braces, content):
