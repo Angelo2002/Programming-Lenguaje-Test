@@ -6,7 +6,7 @@ def get_user_input(output, tk):
 
     def process_and_set(command, output, tk):
         output.config(state=tk.NORMAL)
-        output.insert(tk.END, f"\nProcessing command: {command}")
+        output.insert(tk.END, f"\n")
         user_input["value"] = command  # Guardar el comando
         output.after(100, output.quit)  # Salir del mainloop
 

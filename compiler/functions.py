@@ -121,4 +121,4 @@ def analyze_functions(code):
 #
 
 def findFunctions(code):
-    return null
+    return None

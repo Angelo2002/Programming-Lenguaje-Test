@@ -238,7 +238,7 @@ def execute_read(instruction, local_variables):
     var_name = instruction['var_name']
     var_type = instruction.get('var_type')
     
-    execution_output.insert(execution_tk.END, ">> ")
+    execution_output.insert(execution_tk.END, " ")
     execution_output.see(execution_tk.END)
     execution_output.update()
     
