@@ -2,7 +2,7 @@
 
 **Total de tests ejecutados:** 40
 
-## Tests Exitosos (26)
+## Tests Exitosos (28)
 
 - ✓ test_arithmetic_operations.txt
 - ✓ test_array_basic.txt
@@ -13,16 +13,18 @@
 - ✓ test_boolean_operations.txt
 - ✓ test_character_operations.txt
 - ✓ test_comparison_operations.txt
+- ✓ test_complex_expression.txt
 - ✓ test_compound_assignment.txt
 - ✓ test_float_precision.txt
 - ✓ test_for_loop.txt
+- ✓ test_function_call.txt
 - ✓ test_if_else.txt
 - ✓ test_if_elseif_else.txt
 - ✓ test_if_statement.txt
 - ✓ test_list_operations.txt
 - ✓ test_mixed_types_arithmetic.txt
-- ✓ test_negative_array_size.txt
 - ✓ test_null_operations.txt
+- ✓ test_recursive_function.txt
 - ✓ test_string_operations.txt
 - ✓ test_structure_basic.txt
 - ✓ test_structure_literal.txt
@@ -33,25 +35,7 @@
 
 ---
 
-## Errores de Compilación (2)
-
-### test_function_call.txt
-
-**Salida de compilación:**
-```
-Compiling...
-Error: Funcion 'sumar' tipo de funcion incorrecto. 
-
-```
-
-### test_recursive_function.txt
-
-**Salida de compilación:**
-```
-Compiling...
-Error: Funcion 'factorial' tipo de funcion incorrecto. 
-
-```
+## Errores de Compilación (0)
 
 ## Errores de Ejecución (12)
 
@@ -76,18 +60,6 @@ Error de ejecución: Índice -1 fuera de rango
 
 
 Error de ejecución: Índice 10 fuera de rango
-
-```
-
-### test_complex_expression.txt
-
-**Salida de ejecución:**
-```
-=== EJECUTANDO PROGRAMA ===
-
-
-
-Error de ejecución: Función 'a + b * c -' no encontrada
 
 ```
 
@@ -148,6 +120,18 @@ Error de ejecución: Bucle while excedió el límite de iteraciones
 
 
 Error de ejecución: integer modulo by zero
+
+```
+
+### test_negative_array_size.txt
+
+**Salida de ejecución:**
+```
+=== EJECUTANDO PROGRAMA ===
+
+
+
+Error de ejecución: El tamaño del arreglo no puede ser negativo: -5
 
 ```
 

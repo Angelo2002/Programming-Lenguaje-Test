@@ -274,13 +274,16 @@ def compileCode(output, code_area, tk):
                 type_table[1].append([_words_before_parameters[1],[]])
         #Revizar y guardar tipo de la funcion
         _doublepoints = element[0].find(':')
-        if(_doublepoints!= -1 and validMethodType((element[0])[_doublepoints+1:len(element[0])], type_table)):
-            element[5]=(element[0])[_doublepoints+1:len(element[0])]
-        elif(_doublepoints == -1):
-            element[5]=''
+        if _doublepoints != -1:
+            # Extraer tipo de retorno y eliminar espacios en blanco
+            return_type = (element[0])[_doublepoints+1:len(element[0])].strip()
+            if validMethodType(return_type, type_table):
+                element[5] = return_type
+            else:
+                output.insert(tk.END, f"Error: Funcion '{element[1]}' tipo de funcion incorrecto: '{return_type}'. \n")
+                return
         else:
-            output.insert(tk.END, f"Error: Funcion '{element[1]}' tipo de funcion incorrecto. \n")
-            return
+            element[5]=''
         #Obtener los parametros ()
         if (not (element[0].count('(')==1) or not (element[0].count(')')==1)):
             output.insert(tk.END, f"Error: Funcion '{element[1]}' con parentesis mal usados. \n")
@@ -924,31 +927,61 @@ def find_operator_position(expr, operator):
     return -1
 
 def parse_expression(expr):
-    """Parsea una expresión y determina su tipo"""
+    """
+    Parsea una expresión con precedencia correcta de operadores.
+
+    Precedencia (de menor a mayor):
+    1. OR lógico (oo)
+    2. AND lógico (yy)
+    3. Comparación de igualdad (==, !=)
+    4. Comparación relacional (<, >, <=, >=)
+    5. Suma y resta (+, -)
+    6. Multiplicación, división, módulo (*, /, %)
+    7. Operador NOT (no)
+    8. Literales, variables, llamadas a función, accesos
+    """
     expr = expr.strip()
-    
+
     if not expr:
         return {"expr_type": "empty", "value": None}
-    
+
+    # PASO 1: Remover paréntesis externos que encierran toda la expresión
+    if expr.startswith('(') and expr.endswith(')'):
+        # Verificar si son paréntesis que encierran toda la expresión
+        paren_count = 0
+        all_enclosed = True
+        for i, char in enumerate(expr):
+            if char == '(':
+                paren_count += 1
+            elif char == ')':
+                paren_count -= 1
+                if paren_count == 0 and i < len(expr) - 1:
+                    all_enclosed = False
+                    break
+        if all_enclosed:
+            return parse_expression(expr[1:-1])
+
+    # PASO 2: Detectar literales (no contienen operadores)
+
     # Arreglo literal: [1, 2, 3]
     if expr.startswith('[') and expr.endswith(']'):
         elements_str = expr[1:-1].strip()
         if not elements_str:
             return {"expr_type": "array_literal", "elements": []}
-        
+
         elements = []
         parts = split_by_comma(elements_str)
         for part in parts:
             elements.append(parse_expression(part.strip()))
-        
+
         return {"expr_type": "array_literal", "elements": elements}
-    
+
     # Estructura literal: {campo1: valor1, campo2: valor2}
     if expr.startswith('{') and expr.endswith('}'):
         fields_str = expr[1:-1].strip()
         if not fields_str:
             return {"expr_type": "struct_literal", "fields": {}}
-        
+
         fields = {}
         parts = split_by_comma(fields_str)
         for part in parts:
@@ -957,50 +990,44 @@ def parse_expression(expr):
                 field_name = part[:colon_pos].strip()
                 field_value = part[colon_pos+1:].strip()
                 fields[field_name] = parse_expression(field_value)
-        
+
         return {"expr_type": "struct_literal", "fields": fields}
-    
-    # Literal de texto (entre comillas) - DETECTAR PRIMERO para evitar confundir [] dentro de strings
+
+    # Literal de texto (entre comillas)
     if (expr.startswith('"') and expr.endswith('"')):
         string_content = expr[1:-1]
         return {"expr_type": "string_literal", "value": string_content}
-    
-    # Literal de carácter (entre comillas simples) - DETECTAR TEMPRANO también
+
+    # Literal de carácter (entre comillas simples)
     if (expr.startswith("'") and expr.endswith("'")):
         return {"expr_type": "char_literal", "value": expr[1:-1]}
-    
-    # Booleano - detectar temprano para evitar confusiones
+
+    # Booleano
     if expr in ['verdadero', 'falso']:
         return {"expr_type": "bool_literal", "value": expr == 'verdadero'}
-    
+
+    # Nulo
+    if expr == 'nulo':
+        return {"expr_type": "null_literal", "value": None}
+
     # Número entero
     if expr.replace('-', '').replace(' ', '').isdigit():
         return {"expr_type": "int_literal", "value": int(expr)}
-    
-    # Número flotante - DETECTAR antes de acceso a campos
+
+    # Número flotante
     if '.' in expr:
-        # Verificar si es un número flotante
         temp = expr.replace('.', '').replace('-', '').replace(' ', '')
         if temp.isdigit():
             try:
                 return {"expr_type": "float_literal", "value": float(expr)}
             except:
                 pass
-    
-    # Nulo
-    if expr == 'nulo':
-        return {"expr_type": "null_literal", "value": None}
-    
-    # Llamada a función (pero NO si es imprimir o leer, que son instrucciones)
-    if '(' in expr and ')' in expr:
-        func_name = expr[:expr.find('(')].strip()
-        # Solo tratar como llamada a función si NO es una palabra reservada de instrucción
-        if func_name not in ['imprimir', 'leer', 'si', 'sino', 'sinosi', 'cuando', 'mientras', 'para']:
-            return parse_function_call(expr)
-    
-    # OPERADORES - DETECTAR ANTES DE ACCESOS para manejar expresiones como notas[0]+notas[1]
-    # Operadores lógicos con palabras
-    for op in ['yy', 'oo']:
+
+    # PASO 3: Buscar operadores con precedencia (de menor a mayor)
+    # Esto asegura que se divida por el operador de menor precedencia primero
+
+    # Precedencia 1: OR lógico (oo)
+    for op in ['oo']:
         if ' ' + op + ' ' in expr:
             parts = expr.split(' ' + op + ' ', 1)
             return {
@@ -1009,49 +1036,115 @@ def parse_expression(expr):
                 "left": parse_expression(parts[0].strip()),
                 "right": parse_expression(parts[1].strip())
             }
-    
-    # Operadores de comparación y aritméticos (ordenados por longitud para evitar conflictos)
-    operators = ['==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '<', '>', '+', '-', '*', '/', '%']
-    for op in operators:
-        if op in expr:
-            # Buscar el operador fuera de comillas, paréntesis y corchetes
-            op_pos = find_operator_position(expr, op)
-            if op_pos != -1:
-                left_part = expr[:op_pos].strip()
-                right_part = expr[op_pos + len(op):].strip()
-                
-                # Evitar casos donde el operador es parte de otro (ej: <= en lugar de <)
-                if left_part and right_part:
-                    return {
-                        "expr_type": "operation",
-                        "operator": op,
-                        "left": parse_expression(left_part),
-                        "right": parse_expression(right_part)
-                    }
-    
-    # Operador NOT
+
+    # Precedencia 2: AND lógico (yy)
+    for op in ['yy']:
+        if ' ' + op + ' ' in expr:
+            parts = expr.split(' ' + op + ' ', 1)
+            return {
+                "expr_type": "operation",
+                "operator": op,
+                "left": parse_expression(parts[0].strip()),
+                "right": parse_expression(parts[1].strip())
+            }
+
+    # Precedencia 3: Comparación de igualdad (==, !=)
+    for op in ['==', '!=']:
+        op_pos = find_operator_position(expr, op)
+        if op_pos != -1:
+            left_part = expr[:op_pos].strip()
+            right_part = expr[op_pos + len(op):].strip()
+            if left_part and right_part:
+                return {
+                    "expr_type": "operation",
+                    "operator": op,
+                    "left": parse_expression(left_part),
+                    "right": parse_expression(right_part)
+                }
+
+    # Precedencia 4: Comparación relacional (<, >, <=, >=)
+    for op in ['<=', '>=', '<', '>']:
+        op_pos = find_operator_position(expr, op)
+        if op_pos != -1:
+            left_part = expr[:op_pos].strip()
+            right_part = expr[op_pos + len(op):].strip()
+            if left_part and right_part:
+                return {
+                    "expr_type": "operation",
+                    "operator": op,
+                    "left": parse_expression(left_part),
+                    "right": parse_expression(right_part)
+                }
+
+    # Precedencia 5: Suma y resta (+, -)
+    # Buscar de derecha a izquierda para asociatividad izquierda
+    for op in ['+', '-']:
+        op_pos = find_rightmost_operator(expr, op)
+        if op_pos != -1:
+            left_part = expr[:op_pos].strip()
+            right_part = expr[op_pos + len(op):].strip()
+            if left_part and right_part:
+                return {
+                    "expr_type": "operation",
+                    "operator": op,
+                    "left": parse_expression(left_part),
+                    "right": parse_expression(right_part)
+                }
+
+    # Precedencia 6: Multiplicación, división, módulo (*, /, %)
+    for op in ['*', '/', '%']:
+        op_pos = find_rightmost_operator(expr, op)
+        if op_pos != -1:
+            left_part = expr[:op_pos].strip()
+            right_part = expr[op_pos + len(op):].strip()
+            if left_part and right_part:
+                return {
+                    "expr_type": "operation",
+                    "operator": op,
+                    "left": parse_expression(left_part),
+                    "right": parse_expression(right_part)
+                }
+
+    # Operadores de asignación compuesta (+=, -=, *=, /=)
+    for op in ['+=', '-=', '*=', '/=']:
+        op_pos = find_operator_position(expr, op)
+        if op_pos != -1:
+            left_part = expr[:op_pos].strip()
+            right_part = expr[op_pos + len(op):].strip()
+            if left_part and right_part:
+                return {
+                    "expr_type": "operation",
+                    "operator": op,
+                    "left": parse_expression(left_part),
+                    "right": parse_expression(right_part)
+                }
+
+    # Precedencia 7: Operador NOT
     if expr.startswith('no '):
         return {
             "expr_type": "operation",
             "operator": "no",
             "operand": parse_expression(expr[3:].strip())
         }
-    
-    # ACCESOS - Detectar después de operadores para que expresiones compuestas se dividan primero
+
+    # PASO 4: Detectar accesos y llamadas (máxima precedencia)
+
     # Acceso a índice: variable[indice]
     if '[' in expr and ']' in expr and not expr.startswith('['):
         bracket_pos = expr.find('[')
         var_name = expr[:bracket_pos].strip()
         bracket_end = expr.rfind(']')
         index_expr = expr[bracket_pos+1:bracket_end].strip()
-        
-        return {
-            "expr_type": "array_access",
-            "array": var_name,
-            "index": parse_expression(index_expr)
-        }
-    
-    # Acceso a campo: variable.campo (solo si NO es un número)
+
+        # Verificar que el nombre de la variable sea válido (no contenga operadores)
+        if var_name and not any(op in var_name for op in ['+', '-', '*', '/', '%', '==', '!=', '<', '>', 'yy', 'oo']):
+            return {
+                "expr_type": "array_access",
+                "array": var_name,
+                "index": parse_expression(index_expr)
+            }
+
+    # Acceso a campo: variable.campo
     if '.' in expr:
         # Verificar que NO sea un número flotante
         temp = expr.replace('.', '').replace('-', '').replace(' ', '')
@@ -1059,17 +1152,71 @@ def parse_expression(expr):
             dot_pos = expr.find('.')
             var_name = expr[:dot_pos].strip()
             field_name = expr[dot_pos+1:].strip()
-            
-            # Validar que ambos lados del punto tengan contenido y sean identificadores válidos
+
+            # Validar que ambos lados del punto sean identificadores válidos
             if var_name and field_name and var_name.replace('_', '').isalnum() and field_name.replace('_', '').isalnum():
                 return {
                     "expr_type": "field_access",
                     "object": var_name,
                     "field": field_name
                 }
-    
+
+    # Llamada a función
+    if '(' in expr and ')' in expr:
+        func_name = expr[:expr.find('(')].strip()
+        # Solo si es un identificador válido y NO es una palabra reservada
+        if func_name and func_name.replace('_', '').isalnum() and func_name not in ['imprimir', 'leer', 'si', 'sino', 'sinosi', 'cuando', 'mientras', 'para']:
+            return parse_function_call(expr)
+
     # Variable
     return {"expr_type": "variable", "name": expr}
+
+def find_rightmost_operator(expr, operator):
+    """
+    Encuentra la posición del operador más a la derecha fuera de paréntesis, corchetes y comillas.
+    Esto es importante para asociatividad izquierda: a + b + c debe evaluarse como (a + b) + c
+    """
+    in_quotes = False
+    quote_char = None
+    paren_count = 0
+    bracket_count = 0
+    last_pos = -1
+
+    i = 0
+    while i < len(expr):
+        char = expr[i]
+
+        # Manejo de comillas
+        if char in ['"', "'"] and (i == 0 or expr[i-1] != '\\'):
+            if not in_quotes:
+                in_quotes = True
+                quote_char = char
+            elif char == quote_char:
+                in_quotes = False
+                quote_char = None
+
+        # Solo buscar operadores fuera de comillas, paréntesis y corchetes
+        if not in_quotes:
+            if char == '(':
+                paren_count += 1
+            elif char == ')':
+                paren_count -= 1
+            elif char == '[':
+                bracket_count += 1
+            elif char == ']':
+                bracket_count -= 1
+            elif paren_count == 0 and bracket_count == 0:
+                # Verificar si encontramos el operador
+                if expr[i:i+len(operator)] == operator:
+                    # Asegurarse de que no es parte de un operador más largo
+                    if operator in ['+', '-', '*', '/'] and i + 1 < len(expr) and expr[i+1] == '=':
+                        i += 1
+                        continue
+                    last_pos = i
+
+        i += 1
+
+    return last_pos
 
 def parse_condition(condition):
     """Parsea una condición (para if, while, etc.)"""

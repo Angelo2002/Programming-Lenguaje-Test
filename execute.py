@@ -143,6 +143,13 @@ def execute_variable_declaration(instruction, local_variables):
             array_size = instruction.get('array_size')
             if array_size:
                 size = evaluate_expression(array_size, local_variables)
+
+                # Validar tamaño del arreglo
+                if not isinstance(size, int):
+                    raise Exception(f"El tamaño del arreglo debe ser un entero, se recibió {type(size).__name__}")
+                if size < 0:
+                    raise Exception(f"El tamaño del arreglo no puede ser negativo: {size}")
+
                 evaluated_value = [None] * size
             else:
                 evaluated_value = []

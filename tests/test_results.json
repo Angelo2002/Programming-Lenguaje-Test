@@ -78,9 +78,9 @@
   },
   {
     "test": "test_complex_expression.txt",
-    "status": "runtime_error",
+    "status": "success",
     "compilation_output": "Compiling...\nCompilación exitosa.\nFunciones encontradas: 1\n  - principal (0 parámetros, 7 instrucciones)\n",
-    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\n\n\nError de ejecución: Función 'a + b * c -' no encontrada\n",
+    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\nResultado: 18.0\nCondicion: True\n\n\n=== EJECUCIÓN COMPLETADA ===\n",
     "error": null
   },
   {
@@ -120,9 +120,9 @@
   },
   {
     "test": "test_function_call.txt",
-    "status": "compilation_error",
-    "compilation_output": "Compiling...\nError: Funcion 'sumar' tipo de funcion incorrecto. \n",
-    "execution_output": null,
+    "status": "success",
+    "compilation_output": "Compiling...\nCompilación exitosa.\nFunciones encontradas: 2\n  - sumar (2 parámetros, 2 instrucciones)\n  - principal (0 parámetros, 4 instrucciones)\n",
+    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\nSuma: 15\n\n\n=== EJECUCIÓN COMPLETADA ===\n",
     "error": null
   },
   {
@@ -183,9 +183,9 @@
   },
   {
     "test": "test_negative_array_size.txt",
-    "status": "success",
+    "status": "runtime_error",
     "compilation_output": "Compiling...\nCompilación exitosa.\nFunciones encontradas: 1\n  - principal (0 parámetros, 2 instrucciones)\n",
-    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\nArreglo creado\n\n\n=== EJECUCIÓN COMPLETADA ===\n",
+    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\n\n\nError de ejecución: El tamaño del arreglo no puede ser negativo: -5\n",
     "error": null
   },
   {
@@ -204,9 +204,9 @@
   },
   {
     "test": "test_recursive_function.txt",
-    "status": "compilation_error",
-    "compilation_output": "Compiling...\nError: Funcion 'factorial' tipo de funcion incorrecto. \n",
-    "execution_output": null,
+    "status": "success",
+    "compilation_output": "Compiling...\nCompilación exitosa.\nFunciones encontradas: 2\n  - factorial (1 parámetros, 2 instrucciones)\n  - principal (0 parámetros, 2 instrucciones)\n",
+    "execution_output": "=== EJECUTANDO PROGRAMA ===\n\nFactorial de 5: 120\n\n\n=== EJECUCIÓN COMPLETADA ===\n",
     "error": null
   },
   {
