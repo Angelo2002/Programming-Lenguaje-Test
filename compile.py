@@ -368,7 +368,6 @@ def compileCode(output, code_area, tk):
         # Identificando las distintas partes dentro de una funcion
         #Revizar que exista la función principal
         #Iniciar a hacer las cosas según las estructuras en el orden dentro de principal
-        #🖨️ Imprimir informacion para revisiones
         print(" funcion braces 2 ",element)
     
     # Verificar que existe la función principal
