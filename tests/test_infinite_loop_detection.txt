@@ -1,0 +1,11 @@
+// Test 30: Detección de bucle infinito
+funcion principal() {
+    entero i = 0;
+
+    // Bucle que debería detectarse como infinito después de 10000 iteraciones
+    mientras (verdadero) {
+        i = i + 1;
+    }
+
+    imprimir("Esto nunca se imprime");
+}

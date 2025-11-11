@@ -1,0 +1,18 @@
+// Test 31: Asignaciones compuestas (+=, -=, *=, /=)
+funcion principal() {
+    entero a = 10;
+
+    // Nota: Los operadores compuestos podrían no estar implementados
+    // como instrucciones, sino solo como expresiones
+    a = a + 5;
+    imprimir("a despues de sumar 5:", a);
+
+    a = a - 3;
+    imprimir("a despues de restar 3:", a);
+
+    a = a * 2;
+    imprimir("a despues de multiplicar por 2:", a);
+
+    a = a / 4;
+    imprimir("a despues de dividir por 4:", a);
+}

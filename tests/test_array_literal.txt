@@ -1,0 +1,8 @@
+// Test 12: Inicialización de arreglo con literal
+funcion principal() {
+    entero arreglo[3] numeros = [10, 20, 30];
+
+    imprimir("Elemento 0:", numeros[0]);
+    imprimir("Elemento 1:", numeros[1]);
+    imprimir("Elemento 2:", numeros[2]);
+}

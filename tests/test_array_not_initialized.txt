@@ -1,0 +1,8 @@
+// Test 29: Acceso a arreglo sin inicializar elementos
+funcion principal() {
+    entero arreglo[5] numeros;
+
+    // Intentar leer un elemento sin haberlo inicializado
+    entero valor = numeros[0];
+    imprimir("Valor:", valor);
+}

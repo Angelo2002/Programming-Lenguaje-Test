@@ -1,0 +1,12 @@
+// Test 4: Operaciones con tipos mixtos (entero y flotante)
+funcion principal() {
+    entero a = 10;
+    flotante b = 3.5;
+
+    // Operaciones con tipos mixtos
+    flotante suma = a + b;
+    imprimir("Suma mixta:", suma);
+
+    flotante mult = a * b;
+    imprimir("Multiplicacion mixta:", mult);
+}

@@ -1,0 +1,13 @@
+// Test 25: Estructuras anidadas (if dentro de while)
+funcion principal() {
+    entero i = 0;
+
+    mientras (i < 5) {
+        si (i % 2 == 0) {
+            imprimir("Par:", i);
+        } sino {
+            imprimir("Impar:", i);
+        }
+        i = i + 1;
+    }
+}

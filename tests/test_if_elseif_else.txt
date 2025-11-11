@@ -1,0 +1,12 @@
+// Test 19: Estructura if-elseif-else
+funcion principal() {
+    entero numero = 0;
+
+    si (numero > 0) {
+        imprimir("Numero positivo");
+    } sinosi (numero < 0) {
+        imprimir("Numero negativo");
+    } sino {
+        imprimir("Numero es cero");
+    }
+}

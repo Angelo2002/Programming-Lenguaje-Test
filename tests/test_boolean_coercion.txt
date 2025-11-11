@@ -1,0 +1,16 @@
+// Test 37: Coerción de valores a booleano
+funcion principal() {
+    entero cero = 0;
+    entero uno = 1;
+
+    // Uso de enteros como booleanos en condiciones
+    si (uno) {
+        imprimir("Uno es verdadero");
+    }
+
+    si (cero) {
+        imprimir("Cero es verdadero");
+    } sino {
+        imprimir("Cero es falso");
+    }
+}

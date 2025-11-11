@@ -1,0 +1,12 @@
+// Test 36: Operaciones con caracteres
+funcion principal() {
+    caracter c1 = 'A';
+    caracter c2 = 'B';
+
+    imprimir("Caracter 1:", c1);
+    imprimir("Caracter 2:", c2);
+
+    // Comparación de caracteres
+    booleano iguales = c1 == c2;
+    imprimir("Son iguales:", iguales);
+}

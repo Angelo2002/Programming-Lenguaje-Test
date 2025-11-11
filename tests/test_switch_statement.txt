@@ -1,0 +1,19 @@
+// Test 22: Estructura switch
+funcion principal() {
+    entero opcion = 2;
+
+    cuando (opcion) {
+        caso 1:
+            imprimir("Opcion 1");
+            terminar
+        caso 2:
+            imprimir("Opcion 2");
+            terminar
+        caso 3:
+            imprimir("Opcion 3");
+            terminar
+        defecto:
+            imprimir("Opcion no valida");
+            terminar
+    }
+}

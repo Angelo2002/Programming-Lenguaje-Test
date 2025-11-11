@@ -1,0 +1,5 @@
+// Test 24: Llamada a función no definida - DEBE FALLAR CON ERROR CLARO
+funcion principal() {
+    entero resultado = funcionNoExistente(10, 20);
+    imprimir("Resultado:", resultado);
+}

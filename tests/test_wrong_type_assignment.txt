@@ -1,0 +1,9 @@
+// Test 40: Asignación de tipo incorrecto
+funcion principal() {
+    entero numero;
+    texto cadena = "Hola";
+
+    // Asignar texto a entero - debería fallar o dar resultado inesperado
+    numero = cadena;
+    imprimir("Numero:", numero);
+}

@@ -1,0 +1,13 @@
+// Test 23: Llamada a función
+funcion sumar(entero a, entero b): entero {
+    entero resultado = a + b;
+    retornar resultado;
+}
+
+funcion principal() {
+    entero x = 5;
+    entero y = 10;
+    entero suma = sumar(x, y);
+
+    imprimir("Suma:", suma);
+}

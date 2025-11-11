@@ -1,0 +1,10 @@
+// Test 10: Acceso fuera de rango - DEBE FALLAR CON ERROR CLARO
+funcion principal() {
+    entero arreglo[5] numeros;
+
+    numeros[0] = 10;
+
+    // Acceso fuera de rango - debe lanzar error
+    entero valor = numeros[10];
+    imprimir("Valor:", valor);
+}

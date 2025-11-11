@@ -1,0 +1,12 @@
+// Test 15: Inicialización de estructura con literal
+estructura Punto {
+    entero x;
+    entero y;
+}
+
+funcion principal() {
+    Punto p = {x: 10, y: 20};
+
+    imprimir("X:", p.x);
+    imprimir("Y:", p.y);
+}

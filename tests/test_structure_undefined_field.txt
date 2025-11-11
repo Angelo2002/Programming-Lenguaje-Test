@@ -1,0 +1,15 @@
+// Test 16: Acceso a campo no existente - DEBE FALLAR CON ERROR CLARO
+estructura Persona {
+    texto nombre;
+    entero edad;
+}
+
+funcion principal() {
+    Persona p;
+
+    p.nombre = "Juan";
+
+    // 'direccion' no existe en Persona - debe lanzar error
+    texto dir = p.direccion;
+    imprimir("Direccion:", dir);
+}

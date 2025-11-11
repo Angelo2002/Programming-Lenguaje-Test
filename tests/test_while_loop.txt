@@ -1,0 +1,11 @@
+// Test 20: Bucle while básico
+funcion principal() {
+    entero i = 0;
+
+    mientras (i < 5) {
+        imprimir("Iteracion:", i);
+        i = i + 1;
+    }
+
+    imprimir("Bucle terminado");
+}

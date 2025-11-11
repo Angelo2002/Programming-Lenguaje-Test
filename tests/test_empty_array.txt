@@ -1,0 +1,9 @@
+// Test 38: Arreglo vacío
+funcion principal() {
+    entero arreglo[0] vacio;
+
+    // Intentar acceder a un arreglo de tamaño 0
+    // Esto debe fallar
+    entero valor = vacio[0];
+    imprimir("Valor:", valor);
+}

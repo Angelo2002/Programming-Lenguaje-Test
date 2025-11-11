@@ -1,0 +1,10 @@
+// Test 33: Operaciones con listas
+funcion principal() {
+    entero lista valores;
+
+    // Nota: Las listas podrían funcionar como arreglos dinámicos
+    valores = [1, 2, 3, 4, 5];
+
+    imprimir("Elemento 0:", valores[0]);
+    imprimir("Elemento 4:", valores[4]);
+}

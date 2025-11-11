@@ -1,0 +1,16 @@
+// Test 9: Operaciones básicas con arreglos
+funcion principal() {
+    entero arreglo[5] numeros;
+
+    // Asignar valores
+    numeros[0] = 10;
+    numeros[1] = 20;
+    numeros[2] = 30;
+    numeros[3] = 40;
+    numeros[4] = 50;
+
+    // Leer valores
+    imprimir("Elemento 0:", numeros[0]);
+    imprimir("Elemento 2:", numeros[2]);
+    imprimir("Elemento 4:", numeros[4]);
+}

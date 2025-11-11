@@ -1,0 +1,14 @@
+// Test 32: Función recursiva
+funcion factorial(entero n): entero {
+    si (n <= 1) {
+        retornar 1;
+    } sino {
+        entero resultado = n * factorial(n - 1);
+        retornar resultado;
+    }
+}
+
+funcion principal() {
+    entero resultado = factorial(5);
+    imprimir("Factorial de 5:", resultado);
+}

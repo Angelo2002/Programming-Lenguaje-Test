@@ -1,0 +1,9 @@
+// Test 6: Operaciones con texto (concatenación)
+funcion principal() {
+    texto mensaje1 = "Hola";
+    texto mensaje2 = "Mundo";
+
+    // Concatenación de textos con +
+    texto resultado = mensaje1 + " " + mensaje2;
+    imprimir(resultado);
+}

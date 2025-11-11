@@ -1,0 +1,17 @@
+// Test 7: Operaciones lógicas
+funcion principal() {
+    booleano a = verdadero;
+    booleano b = falso;
+
+    // AND
+    booleano and_result = a yy b;
+    imprimir("AND:", and_result);
+
+    // OR
+    booleano or_result = a oo b;
+    imprimir("OR:", or_result);
+
+    // NOT
+    booleano not_result = no a;
+    imprimir("NOT:", not_result);
+}

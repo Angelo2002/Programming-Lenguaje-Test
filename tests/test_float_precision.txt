@@ -1,0 +1,15 @@
+// Test 35: Precisión de números flotantes
+funcion principal() {
+    flotante a = 0.1;
+    flotante b = 0.2;
+    flotante suma = a + b;
+
+    imprimir("0.1 + 0.2 =", suma);
+
+    // División de flotantes
+    flotante c = 10.0;
+    flotante d = 3.0;
+    flotante division = c / d;
+
+    imprimir("10.0 / 3.0 =", division);
+}

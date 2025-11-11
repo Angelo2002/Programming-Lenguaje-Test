@@ -1,0 +1,15 @@
+// Test 14: Estructuras básicas
+estructura Persona {
+    texto nombre;
+    entero edad;
+}
+
+funcion principal() {
+    Persona p;
+
+    p.nombre = "Juan";
+    p.edad = 25;
+
+    imprimir("Nombre:", p.nombre);
+    imprimir("Edad:", p.edad);
+}

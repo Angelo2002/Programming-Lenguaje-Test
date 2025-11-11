@@ -1,0 +1,12 @@
+// Test 13: Operaciones con elementos de arreglo
+funcion principal() {
+    entero arreglo[3] numeros = [10, 20, 30];
+
+    // Operaciones aritméticas con elementos
+    entero suma = numeros[0] + numeros[1];
+    imprimir("Suma:", suma);
+
+    // Modificar usando operaciones
+    numeros[2] = numeros[0] + numeros[1];
+    imprimir("Nuevo valor en [2]:", numeros[2]);
+}

@@ -1,0 +1,12 @@
+// Test 17: Estructura if básica
+funcion principal() {
+    entero edad = 18;
+
+    si (edad >= 18) {
+        imprimir("Es mayor de edad");
+    }
+
+    si (edad < 18) {
+        imprimir("Es menor de edad");
+    }
+}

@@ -1,0 +1,9 @@
+// Test 2: División por cero - DEBE FALLAR CON ERROR CLARO
+funcion principal() {
+    entero a = 10;
+    entero b = 0;
+
+    // Esto debe lanzar error: División por cero
+    entero resultado = a / b;
+    imprimir("Resultado:", resultado);
+}

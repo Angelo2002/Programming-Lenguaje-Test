@@ -1,0 +1,7 @@
+// Test 39: Tamaño negativo de arreglo - DEBE FALLAR EN COMPILACIÓN
+funcion principal() {
+    // Esto debería fallar al compilar o crear error en ejecución
+    entero arreglo[-5] numeros;
+
+    imprimir("Arreglo creado");
+}

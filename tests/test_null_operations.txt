@@ -1,0 +1,11 @@
+// Test 34: Operaciones con valores nulos
+funcion principal() {
+    entero a;
+
+    // 'a' se inicializa con valor por defecto (0 para entero)
+    imprimir("Valor de a:", a);
+
+    // Operaciones con valor por defecto
+    entero b = a + 10;
+    imprimir("a + 10:", b);
+}

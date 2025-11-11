@@ -1,0 +1,9 @@
+// Test 27: Comparaciones con tipos incompatibles
+funcion principal() {
+    texto a = "10";
+    entero b = 10;
+
+    // Comparar texto con entero
+    booleano igual = a == b;
+    imprimir("Son iguales:", igual);
+}

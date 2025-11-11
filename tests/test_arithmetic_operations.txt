@@ -1,0 +1,25 @@
+// Test 1: Operaciones aritméticas básicas
+funcion principal() {
+    entero a = 10;
+    entero b = 3;
+
+    // Suma
+    entero suma = a + b;
+    imprimir("Suma:", suma);
+
+    // Resta
+    entero resta = a - b;
+    imprimir("Resta:", resta);
+
+    // Multiplicación
+    entero mult = a * b;
+    imprimir("Multiplicacion:", mult);
+
+    // División
+    entero div = a / b;
+    imprimir("Division:", div);
+
+    // Módulo
+    entero mod = a % b;
+    imprimir("Modulo:", mod);
+}

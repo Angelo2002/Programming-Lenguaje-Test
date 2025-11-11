@@ -1,0 +1,14 @@
+// Test 28: Expresiones complejas
+funcion principal() {
+    entero a = 10;
+    entero b = 5;
+    entero c = 2;
+
+    // Expresión compleja con múltiples operadores
+    entero resultado = a + b * c - (a / b);
+    imprimir("Resultado:", resultado);
+
+    // Expresión lógica compleja
+    booleano condicion = (a > b) yy (b > c) oo (a == 10);
+    imprimir("Condicion:", condicion);
+}

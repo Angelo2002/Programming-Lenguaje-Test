@@ -1,0 +1,8 @@
+// Test 11: Índice negativo - DEBE FALLAR CON ERROR CLARO
+funcion principal() {
+    entero arreglo[5] numeros;
+
+    // Índice negativo - debe lanzar error
+    numeros[-1] = 10;
+    imprimir("Asignacion completa");
+}

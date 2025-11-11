@@ -1,0 +1,8 @@
+// Test 5: Uso de variable no definida - DEBE FALLAR CON ERROR CLARO
+funcion principal() {
+    entero a = 10;
+
+    // 'b' no está definida - debe lanzar error
+    entero resultado = a + b;
+    imprimir("Resultado:", resultado);
+}

@@ -1,0 +1,11 @@
+// Test 21: Bucle for básico
+funcion principal() {
+    entero suma = 0;
+
+    para (entero i = 0; i < 10; i = i + 1) {
+        suma = suma + i;
+        imprimir("i:", i, "suma:", suma);
+    }
+
+    imprimir("Suma total:", suma);
+}

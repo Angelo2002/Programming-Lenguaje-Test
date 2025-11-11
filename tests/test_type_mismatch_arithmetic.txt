@@ -1,0 +1,9 @@
+// Test 26: Operaciones aritméticas con tipos incompatibles
+funcion principal() {
+    texto a = "Hola";
+    entero b = 5;
+
+    // Esto debería fallar o dar un resultado inesperado
+    texto resultado = a + b;
+    imprimir("Resultado:", resultado);
+}

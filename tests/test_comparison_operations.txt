@@ -1,0 +1,29 @@
+// Test 8: Operaciones de comparación
+funcion principal() {
+    entero a = 10;
+    entero b = 5;
+
+    // Igualdad
+    booleano igual = a == b;
+    imprimir("Igual:", igual);
+
+    // Desigualdad
+    booleano diferente = a != b;
+    imprimir("Diferente:", diferente);
+
+    // Menor que
+    booleano menor = a < b;
+    imprimir("Menor:", menor);
+
+    // Mayor que
+    booleano mayor = a > b;
+    imprimir("Mayor:", mayor);
+
+    // Menor o igual
+    booleano menor_igual = a <= b;
+    imprimir("Menor o igual:", menor_igual);
+
+    // Mayor o igual
+    booleano mayor_igual = a >= b;
+    imprimir("Mayor o igual:", mayor_igual);
+}
