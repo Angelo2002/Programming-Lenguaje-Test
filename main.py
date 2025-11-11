@@ -111,23 +111,29 @@ menubar.add_command(label="Opciones", command=show_options)
 main_frame = tk.Frame(window)
 main_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
-# Code text area
-code_area = scrolledtext.ScrolledText(main_frame, width=50, height=15, font=("Courier", 10))
-code_area.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,5))
+# Use a PanedWindow so the user can resize between code and output areas
+paned = tk.PanedWindow(main_frame, orient=tk.HORIZONTAL)
+paned.pack(fill=tk.BOTH, expand=True)
 
-# Right frame
-right_frame = tk.Frame(main_frame)
-right_frame.pack(side=tk.RIGHT, fill=tk.Y)
+# Left pane: code area
+left_frame = tk.Frame(paned)
+code_area = scrolledtext.ScrolledText(left_frame, width=60, height=20, font=("Courier", 10))
+code_area.pack(fill=tk.BOTH, expand=True, padx=(0,5))
+paned.add(left_frame)
 
-# Output area
-tk.Label(right_frame, text="OUTPUT").pack()
-output = tk.Text(right_frame, width=30, height=15, bg="black", fg="green", 
+# Right pane: output and controls
+right_frame = tk.Frame(paned)
+paned.add(right_frame)
+
+# Output area (will expand to fill right pane)
+tk.Label(right_frame, text="OUTPUT").pack(anchor='nw')
+output = tk.Text(right_frame, width=40, height=20, bg="black", fg="green", 
                 insertbackground="white", font=("Consolas", 9))
-output.pack(pady=(5,10))
+output.pack(fill=tk.BOTH, expand=True, pady=(5,10))
 
-# Buttons
+# Buttons frame anchored at bottom of right pane
 button_frame = tk.Frame(right_frame)
-button_frame.pack(side=tk.BOTTOM)
+button_frame.pack(fill=tk.X, side=tk.BOTTOM)
 
 tk.Button(button_frame, text="COMPILAR", command=lambda: compileCode(output,code_area,tk), width=10).pack(side=tk.LEFT, padx=2)
 tk.Button(button_frame, text="EJECUTAR", command=lambda: executeCode(output,code_area,tk), width=10).pack(side=tk.LEFT, padx=2)
